@@ -3,18 +3,19 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import appConfig from './config/app.config';
-import {databaseConfig} from './config/database.config';
+import { databaseConfig } from './config/database.config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
-      isGlobal: true, 
-      load: [appConfig, databaseConfig], 
-      envFilePath: [`.env.${process.env.NODE_ENV}`, '.env'], 
+      isGlobal: true,
+      load: [appConfig, databaseConfig],
+      envFilePath: [`.env.${process.env.NODE_ENV}`, '.env'],
     }),
-    
+
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
@@ -28,9 +29,9 @@ import { AppService } from './app.service';
         synchronize: true,
       }),
     }),
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
-}) 
-
+})
 export class AppModule {}
