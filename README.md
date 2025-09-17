@@ -21,7 +21,7 @@
   <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
   [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
 
-## Description
+## Descripción
 
 [Nest] secop_app-backend 
 
@@ -41,22 +41,21 @@ src/
  │    └── ...
  │
  ├── modules/              
- │    ├── auth/    # Módulo de autenticación y autorización         
+ │    ├── auth/            
  │    │    ├── auth.module.ts
  │    │    ├── auth.controller.ts
  │    │    ├── auth.service.ts
- │    │    └── dto/         # DTOs propios de auth
+ │    │    └── dto/         
  │    │
- │    ├── users/            # Módulo de usuarios
+ │    ├── users/            
  │    │    ├── users.module.ts
  │    │    ├── users.controller.ts
  │    │    ├── users.service.ts
- │    │    └── dto/         # DTOs propios de users
+ │    │    └── dto/        
  │    │
  │    └── ...              
  │
- ├── app.module.ts          # Módulo raíz que importa y ensambla los demás módulos
- ├── main.ts                # Punto de entrada principal de la aplicación
+ ├── app.module.ts          
  │
  └── utils/                
 
