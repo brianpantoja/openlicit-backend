@@ -13,7 +13,6 @@ export class UsersService {
   ) {}
 
   async create(createUserDto: CreateUserDto): Promise<User> {
-    // Encriptar la contraseña antes de guardar
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(createUserDto.password, salt);
 
@@ -32,5 +31,12 @@ export class UsersService {
   async findByEmail(email: string): Promise<User | null> {
     return await this.usersRepository.findOne({ where: { email } });
   }
-}
 
+  
+  async findByIdWithCompany(id: number): Promise<User | null> {
+    return await this.usersRepository.findOne({
+      where: { id },
+      relations: ['company'], 
+    });
+  }
+}

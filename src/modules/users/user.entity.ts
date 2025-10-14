@@ -1,4 +1,5 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, OneToOne } from 'typeorm';
+import { Company } from '../company/company.entity';
 
 @Entity('users')
 export class User {
@@ -13,4 +14,11 @@ export class User {
 
   @Column()
   password: string;
+
+  @Column()
+  phone: string;
+
+  //  Relación opcionalll con Company
+  @OneToOne(() => Company, (company) => company.owner, { nullable: true })
+  company?: Company;
 }
