@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { LicitacionesService } from './licitaciones.service';
 import { Repository } from 'typeorm';
-import { Company } from '../company/company.entity';
+import { Company } from '../company/entities/company.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LicitacionDto } from './dto/licitacion.dto';
 
@@ -14,7 +14,7 @@ export class LicitacionesEmpresaService {
   ) {}
 
   async buscarPorEmpresa(
-    companyId: number,
+    companyId: string, // ahora es string
     page = 1,
     limit = 50,
   ): Promise<{
@@ -24,17 +24,20 @@ export class LicitacionesEmpresaService {
     filtrosAplicados: any;
     procesos: LicitacionDto[];
   }> {
-    const company = await this.companyRepo.findOne({ where: { id: companyId } });
+    const company = await this.companyRepo.findOne({
+      where: { id: companyId },
+      relations: ['sectors'], // traemos los sectores relacionados
+    });
 
     if (!company) throw new NotFoundException(`Empresa con id ${companyId} no encontrada`);
 
-    // Construimos filtros basados en la empresa
+    // Construimos filtros basados en la empresa usando la nueva estructura
     const filtros: any = {
-      sector: company.sector,
-      departamento: company.city || company.municipality,
-      municipio: company.municipality,
-      valor_min: company.minContractValue,
-      valor_max: company.maxContractValue,
+      sectores: company.sectors.map(s => s.sector), // obtenemos solo los nombres de los sectores
+      departamento: company.location?.departamento,
+      municipio: company.location?.municipio,
+      valor_min: company.location?.minCuantia,
+      valor_max: company.location?.maxCuantia,
     };
 
     return this.licitacionesService.getConvocadosPorPerfil(filtros, page, limit);

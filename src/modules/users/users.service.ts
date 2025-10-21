@@ -28,8 +28,11 @@ export class UsersService {
     return await this.usersRepository.find();
   }
 
-  async findByEmail(email: string): Promise<User | null> {
-    return await this.usersRepository.findOne({ where: { email } });
+  async findByEmail(email: string, options?: { relations?: string[] }) {
+  return this.usersRepository.findOne({
+    where: { email },
+    relations: options?.relations || [],
+  });
   }
 
   
