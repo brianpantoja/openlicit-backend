@@ -15,7 +15,8 @@ export class AuthService {
   async login(loginDto: LoginDto) {
     const { email, password } = loginDto;
 
-    const user = await this.usersService.findByEmail(email);
+    //  INCLUIR la relación company al buscar el usuario
+    const user = await this.usersService.findByEmail(email, { relations: ['company'] });
     if (!user) {
       throw new UnauthorizedException('Credenciales inválidas');
     }
@@ -29,18 +30,22 @@ export class AuthService {
 
     return {
       access_token: this.jwtService.sign(payload),
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        company: user.company, 
+      }
     };
   }
 
-
   async register(registerDto: RegisterDto) {
-   
     const existingUser = await this.usersService.findByEmail(registerDto.email);
     if (existingUser) {
       throw new UnauthorizedException('El usuario ya existe');
     }
 
-  
     const newUser = await this.usersService.create({
       name: registerDto.name,
       email: registerDto.email,
@@ -48,10 +53,17 @@ export class AuthService {
       phone: registerDto.phone, 
     });
 
-
     const payload = { sub: newUser.id, email: newUser.email };
+
     return {
       access_token: this.jwtService.sign(payload),
+      user: {
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        phone: newUser.phone,
+        company: newUser.company, 
+      }
     };
   }
 }
