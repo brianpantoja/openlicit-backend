@@ -13,7 +13,11 @@ export class CompanySector {
   subsector: string;
 
   @Column({ nullable: true })
+<<<<<<< HEAD
+  activity: string;
+=======
   actividad: string;
+>>>>>>> main
 
   @ManyToOne(() => Company, (company) => company.sectors)
   company: Company;

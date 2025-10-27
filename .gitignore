@@ -58,3 +58,5 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 /generated/prisma
 .vscode/
 src/prisma/
+#archivos que subo en el formulario para pruebas
+uploads/

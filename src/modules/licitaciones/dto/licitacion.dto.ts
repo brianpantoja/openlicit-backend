@@ -3,8 +3,8 @@ export class LicitacionDto {
   referencia: string;              // referencia_del_proceso
   entidad: string;                 // entidad
   nitEntidad: string;              // nit_entidad
-  departamento: string;            // departamento_entidad
-  municipio: string;               // ciudad_entidad
+  department: string;            // department_entidad
+  municipality: string;               // ciudad_entidad
   objeto: string;                  // nombre_del_procedimiento
   detalle: string;                 // descripci_n_del_procedimiento
   modalidad: string;               // modalidad_de_contratacion

@@ -7,6 +7,18 @@ export class CompanyLocation {
   id: string;
 
   @Column()
+<<<<<<< HEAD
+  department: string;
+
+  @Column()
+  municipality: string;
+
+  @Column({ type: 'bigint', name: 'min_cuantia' })
+  minAmount: number;
+
+  @Column({ type: 'bigint', name: 'max_cuantia' })
+  maxAmount: number;
+=======
   departamento: string;
 
   @Column()
@@ -17,6 +29,7 @@ export class CompanyLocation {
 
   @Column({ type: 'bigint', name: 'max_cuantia' })
   maxCuantia: number;
+>>>>>>> main
 
   @OneToOne(() => Company, (company) => company.location)
   company: Company;

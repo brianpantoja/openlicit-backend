@@ -9,7 +9,7 @@ import {
   UseInterceptors,
   UploadedFiles 
 } from '@nestjs/common';
-import { FileFieldsInterceptor } from '@nestjs/platform-express'; // ✅ CAMBIADO
+import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { CompanyService } from './company.service';
 import { CreateCompanyDto } from './dto/create-company.dto';
 import { UpdateCompanyDto } from './dto/update-company.dto';
@@ -55,42 +55,22 @@ export class CompanyController {
 
   // 🔹 Actualizar documentos CON CAMPOS ESPECÍFICOS PARA CADA ARCHIVO
   @Put('documents')
-@UseInterceptors(FileFieldsInterceptor([
-  { name: 'rutFile', maxCount: 1 },
-  { name: 'camaraComercioFile', maxCount: 1 },
-  { name: 'cedulaRepresentanteFile', maxCount: 1 },
-]))
-updateDocuments(
-  @UploadedFiles() files: {
-    rutFile?: Express.Multer.File[],
-    camaraComercioFile?: Express.Multer.File[],
-    cedulaRepresentanteFile?: Express.Multer.File[],
-  },
-  @User('userId') userId: number,
-) {
-  console.log('📁 ARCHIVOS RECIBIDOS EN BACKEND:');
-  console.log('User ID:', userId);
-  
-  if (files.rutFile && files.rutFile[0]) {
-    console.log('✅ RUT File:', files.rutFile[0].originalname, files.rutFile[0].size + ' bytes');
-  } else {
-    console.log('❌ RUT File: No recibido');
-  }
-  
-  if (files.camaraComercioFile && files.camaraComercioFile[0]) {
-    console.log('✅ Cámara Comercio File:', files.camaraComercioFile[0].originalname, files.camaraComercioFile[0].size + ' bytes');
-  } else {
-    console.log('❌ Cámara Comercio File: No recibido');
-  }
-  
-  if (files.cedulaRepresentanteFile && files.cedulaRepresentanteFile[0]) {
-    console.log('✅ Cédula Representante File:', files.cedulaRepresentanteFile[0].originalname, files.cedulaRepresentanteFile[0].size + ' bytes');
-  } else {
-    console.log('❌ Cédula Representante File: No recibido');
+  @UseInterceptors(FileFieldsInterceptor([
+    { name: 'rutFile', maxCount: 1 },
+    { name: 'chamberCommerceFile', maxCount: 1 },
+    { name: 'managerIdFile', maxCount: 1 },
+  ]))
+  updateDocuments(
+    @UploadedFiles() files: {
+      rutFile?: Express.Multer.File[],
+      chamberCommerceFile?: Express.Multer.File[],
+      managerIdFile?: Express.Multer.File[],
+    },
+    @User('userId') userId: number,
+  ) {
+    return this.companyService.setDocuments(userId, files);
   }
 
-  return this.companyService.setDocuments(userId, files);
-}
   // 🔹 Actualizar o registrar sectores y actividades de la empresa
   @Put('sectors')
   updateSectors(
@@ -100,5 +80,4 @@ updateDocuments(
   ) {
     return this.companyService.setSectors(userId, sectorDto);
   }
-  
 }
