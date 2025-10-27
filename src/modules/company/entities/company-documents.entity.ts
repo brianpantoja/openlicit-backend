@@ -9,11 +9,11 @@ export class CompanyDocuments {
   @Column({ name: 'rut_url', nullable: true })
   rutUrl: string;
 
-  @Column({ name: 'camara_comercio_url', nullable: true })
-  camaraComercioUrl: string;
+  @Column({ name: 'chamber_commerce_url', nullable: true })
+  chamberCommerceUrl: string;
 
-  @Column({ name: 'cedula_representante_url', nullable: true })
-  cedulaRepresentanteUrl: string;
+  @Column({ name: 'manager_id_url', nullable: true })
+  legalManagerUrl: string;
 
   @OneToOne(() => Company, (company) => company.documents)
   company: Company;

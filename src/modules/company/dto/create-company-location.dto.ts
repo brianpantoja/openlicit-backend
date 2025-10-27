@@ -1,6 +1,6 @@
 export class CreateCompanyLocationDto {
-  departamento: string;
-  municipio: string;
-  minCuantia: number;
-  maxCuantia: number;
+  department: string;
+  municipality: string;
+  minAmount: number;
+  maxAmount: number;
 }
