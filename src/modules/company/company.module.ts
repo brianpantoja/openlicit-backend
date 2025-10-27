@@ -6,6 +6,8 @@ import { CompanyController } from './company.controller';
 import { CompanyLocation } from './entities/company-location.entity';
 import { CompanyDocuments } from './entities/company-documents.entity';
 import { CompanySector } from './entities/company-sector.entity';
+import { LocationsService } from './locations/locations.service';
+import { LocationsController } from './locations/locations.controller';
 
 
 
@@ -18,8 +20,8 @@ import { CompanySector } from './entities/company-sector.entity';
       CompanySector,
     ]),
   ],
-  controllers: [CompanyController],
-  providers: [CompanyService],
-  exports: [CompanyService],
+  controllers: [CompanyController, LocationsController],
+  providers: [CompanyService, LocationsService],
+  exports: [CompanyService, LocationsService],
 })
 export class CompanyModule {}
