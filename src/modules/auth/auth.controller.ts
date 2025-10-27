@@ -16,8 +16,7 @@ export class AuthController {
 
     res.cookie('secop_token', access_token, {
       httpOnly: true,
-      sameSite: 'lax',
-      secure: false, // true en producción con HTTPS
+      path: '/',
       maxAge: 1000 * 60 * 60 * 24 * 7, // 7 días
     });
 
@@ -38,14 +37,9 @@ export class AuthController {
   ) {
     const { access_token } = await this.authService.login(loginDto);
 
-    res.cookie('secop_token', access_token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: false,
-      maxAge: 1000 * 60 * 60 * 24 * 7,
-    });
+    
 
-    return { message: 'Login exitoso' };
+    return { message: 'Login exitoso', access_token };
   }
 
   @Post('logout')
@@ -53,10 +47,9 @@ export class AuthController {
 async logout(@Res({ passthrough: true }) res: Response) {
   res.cookie('secop_token', '', {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: false,
     maxAge: 0,
     path: '/',        // 🔹 muy importante
+    expires: new Date(0),
   });
   return { message: 'Logout exitoso' };
 }
