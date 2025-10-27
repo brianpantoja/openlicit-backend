@@ -6,7 +6,7 @@ import { LicitacionesController } from './licitaciones.controller';
 import { LicitacionesEmpresaController } from './licitaciones-empresa.controller';
 import { LicitacionesEmpresaService } from './licitaciones-empresa.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Company } from '../company/company.entity';
+import { Company } from '../company/entities/company.entity';
 
 @Module({
   imports: [HttpModule, TypeOrmModule.forFeature([Company])],

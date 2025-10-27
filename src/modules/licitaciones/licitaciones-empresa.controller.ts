@@ -7,7 +7,7 @@ export class LicitacionesEmpresaController {
 
   @Get('por-empresa/:companyId')
   async getPorEmpresa(
-    @Param('companyId') companyId: string,
+    @Param('companyId') companyId: string, // ya es string (UUID)
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
@@ -15,7 +15,7 @@ export class LicitacionesEmpresaController {
     const limitNum = limit ? parseInt(limit, 10) : 50;
 
     return this.licitacionesEmpresaService.buscarPorEmpresa(
-      parseInt(companyId, 10),
+      companyId, // no hacemos parseInt
       pageNum,
       limitNum,
     );

@@ -1,9 +1,9 @@
 import { Controller, Get, UseGuards } from '@nestjs/common';
 import { DashboardService } from './dashboard.service';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { AuthGuard } from '@nestjs/passport';
 
 @Controller('dashboard')
-@UseGuards(JwtAuthGuard) 
+@UseGuards(AuthGuard('jwt')) 
 export class DashboardController {
   constructor(
     private readonly dashboardService: DashboardService,  
