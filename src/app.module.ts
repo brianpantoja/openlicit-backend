@@ -2,7 +2,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { HttpModule } from '@nestjs/axios';
-
+import { MulterModule } from '@nestjs/platform-express'; 
+import { memoryStorage } from 'multer'; 
 import appConfig from './config/app.config';
 import { databaseConfig } from './config/database.config';
 
@@ -36,7 +37,23 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
       }),
     }),
 
-    HttpModule, // necesario para LicitacionesService
+    MulterModule.register({
+      storage: memoryStorage(),
+      limits: {
+        fileSize: 5 * 1024 * 1024, 
+      },
+      fileFilter: (req, file, cb) => {
+      
+        if (file.mimetype === 'application/pdf' || 
+            file.mimetype.startsWith('image/')) {
+          cb(null, true);
+        } else {
+          cb(new Error('Solo se permiten archivos PDF e imágenes'), false);
+        }
+      },
+    }),
+
+    HttpModule, 
 
     UsersModule,
     AuthModule,
@@ -48,4 +65,3 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
   providers: [AppService],
 })
 export class AppModule {}
-
