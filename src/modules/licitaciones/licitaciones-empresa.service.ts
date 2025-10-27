@@ -34,10 +34,10 @@ export class LicitacionesEmpresaService {
     // Construimos filtros basados en la empresa usando la nueva estructura
     const filtros: any = {
       sectores: company.sectors.map(s => s.sector), // obtenemos solo los nombres de los sectores
-      departamento: company.location?.departamento,
-      municipio: company.location?.municipio,
-      valor_min: company.location?.minCuantia,
-      valor_max: company.location?.maxCuantia,
+      department: company.location?.department,
+      municipality: company.location?.municipality,
+      minAmount: company.location?.minAmount,
+      maxAmount: company.location?.maxAmount,
     };
 
     return this.licitacionesService.getConvocadosPorPerfil(filtros, page, limit);

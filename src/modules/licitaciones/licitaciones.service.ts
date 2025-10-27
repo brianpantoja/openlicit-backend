@@ -32,8 +32,8 @@ export class LicitacionesService {
       referencia: item.referencia_del_proceso || '',
       entidad: item.entidad || '',
       nitEntidad: item.nit_entidad || '',
-      departamento: item.departamento_entidad || '',
-      municipio: item.ciudad_entidad || '',
+      department: item.department_entidad || '',
+      municipality: item.ciudad_entidad || '',
       objeto: item.nombre_del_procedimiento || '',
       detalle: item.descripci_n_del_procedimiento || '',
       modalidad: item.modalidad_de_contratacion || '',
@@ -65,8 +65,8 @@ export class LicitacionesService {
     return 'Otro';
   }
 
-  /** Descarga todos los procesos de un departamento opcional */
-  async fetchAllProcesos(departamento?: string, estado?: string): Promise<LicitacionDto[]> {
+  /** Descarga todos los procesos de un department opcional */
+  async fetchAllProcesos(department?: string, estado?: string): Promise<LicitacionDto[]> {
     const all: LicitacionDto[] = [];
     const unique = new Map<string, LicitacionDto>();
 
@@ -76,7 +76,7 @@ export class LicitacionesService {
     while (page < this.maxPages) {
       let url = `${this.baseUrl}?$limit=${this.pageSize}&$offset=${offset}`;
       if (estado) url += `&estado_del_procedimiento=${encodeURIComponent(estado)}`;
-      if (departamento) url += `&departamento_entidad=${encodeURIComponent(departamento)}`;
+      if (department) url += `&department_entidad=${encodeURIComponent(department)}`;
 
       this.logger.debug(`Fetching SECOP: ${url}`);
 
@@ -107,18 +107,18 @@ export class LicitacionesService {
   }
 
   /** Resumen rápido de procesos */
-  async getConvocadosResumen(filters?: { departamento?: string; municipio?: string; estado?: string }) {
-    const procesos = await this.fetchAllProcesos(filters?.departamento, filters?.estado);
+  async getConvocadosResumen(filters?: { department?: string; municipality?: string; estado?: string }) {
+    const procesos = await this.fetchAllProcesos(filters?.department, filters?.estado);
     return { total: procesos.length, sample: procesos.slice(0, 100) };
   }
 
   /** Filtros de procesos por perfil, incluyendo sector */
   async getConvocadosPorPerfil(
     filters: {
-      departamento?: string;
-      municipio?: string;
-      valor_min?: number;
-      valor_max?: number;
+      department?: string;
+      municipality?: string;
+      minAmount?: number;
+      maxAmount?: number;
       estado?: string;
       sector?: string;
     },
@@ -135,8 +135,8 @@ export class LicitacionesService {
     let url = `${this.baseUrl}?$limit=${limit}&$offset=${offset}`;
 
     if (filters.estado) url += `&estado_del_procedimiento=${encodeURIComponent(filters.estado)}`;
-    if (filters.departamento) url += `&departamento_entidad=${encodeURIComponent(filters.departamento)}`;
-    if (filters.municipio) url += `&ciudad_entidad=${encodeURIComponent(filters.municipio)}`;
+    if (filters.department) url += `&department_entidad=${encodeURIComponent(filters.department)}`;
+    if (filters.municipality) url += `&ciudad_entidad=${encodeURIComponent(filters.municipality)}`;
 
     this.logger.debug(`Fetching SECOP paginado: ${url}`);
 
@@ -149,8 +149,8 @@ export class LicitacionesService {
 
       // Filtros de valor en memoria
       let filtrados = mapped.filter((p) => {
-        if (filters.valor_min !== undefined && (p.valor === null || p.valor < filters.valor_min)) return false;
-        if (filters.valor_max !== undefined && (p.valor === null || p.valor > filters.valor_max)) return false;
+        if (filters.minAmount !== undefined && (p.valor === null || p.valor < filters.minAmount)) return false;
+        if (filters.maxAmount !== undefined && (p.valor === null || p.valor > filters.maxAmount)) return false;
         return true;
       });
 

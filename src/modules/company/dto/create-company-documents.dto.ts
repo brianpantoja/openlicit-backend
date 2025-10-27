@@ -1,5 +1,5 @@
 export class CreateCompanyDocumentsDto {
   rutUrl?: string;
-  camaraComercioUrl?: string;
-  cedulaRepresentanteUrl?: string;
+  chamberCommerceUrl?: string;
+  legalManagerUrl?: string;
 }

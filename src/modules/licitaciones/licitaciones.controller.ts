@@ -7,23 +7,23 @@ export class LicitacionesController {
 
   @Get('resumen')
   async getResumen(
-    @Query('departamento') departamento?: string,
-    @Query('municipio') municipio?: string,
+    @Query('department') department?: string,
+    @Query('municipality') municipality?: string,
     @Query('estado') estado?: string,
   ) {
     return this.licitacionesService.getConvocadosResumen({
-      departamento,
-      municipio,
+      department,
+      municipality,
       estado,
     });
   }
 
   @Get('por-perfil')
   async getPorPerfil(
-    @Query('departamento') departamento?: string,
-    @Query('municipio') municipio?: string,
-    @Query('valor_min') valorMin?: string,
-    @Query('valor_max') valorMax?: string,
+    @Query('department') department?: string,
+    @Query('municipality') municipality?: string,
+    @Query('minAmount') valorMin?: string,
+    @Query('maxAmount') valorMax?: string,
     @Query('estado') estado?: string,
     @Query('sector') sector?: string,
     @Query('page') page?: string,
@@ -34,10 +34,10 @@ export class LicitacionesController {
 
     return this.licitacionesService.getConvocadosPorPerfil(
       {
-        departamento,
-        municipio,
-        valor_min: valorMin ? parseInt(valorMin, 10) : undefined,
-        valor_max: valorMax ? parseInt(valorMax, 10) : undefined,
+        department,
+        municipality,
+        minAmount: valorMin ? parseInt(valorMin, 10) : undefined,
+        maxAmount: valorMax ? parseInt(valorMax, 10) : undefined,
         estado,
         sector,
       },
@@ -47,15 +47,15 @@ export class LicitacionesController {
   }
 
   @Get('probar-todos-publicados')
-  async probarTodosPublicados(@Query('departamento') departamento?: string) {
+  async probarTodosPublicados(@Query('department') department?: string) {
     const procesos = await this.licitacionesService.fetchAllProcesos(
-      departamento,
+      department,
       'Publicado',
     );
 
     return {
       total: procesos.length,
-      departamento,
+      department,
     };
   }
 

@@ -90,14 +90,13 @@ export class CompanyService {
     ownerId: number,
     files: {
       rutFile?: Express.Multer.File[],
-      camaraComercioFile?: Express.Multer.File[],
-      cedulaRepresentanteFile?: Express.Multer.File[],
+      chamberCommerceFile?: Express.Multer.File[],
+      managerIdFile?: Express.Multer.File[],
     }
   ): Promise<CompanyDocuments> {
     const company = await this.findByOwner(ownerId);
     if (!company) throw new NotFoundException('Company not found');
 
-    // ✅ SUBIDA REAL DE ARCHIVOS CON CAMPOS ESPECÍFICOS
     const documentUrls = await this.processUploadedFiles(files);
     
     let documents = await this.documentsRepository.findOne({
@@ -107,25 +106,23 @@ export class CompanyService {
     if (!documents) {
       documents = this.documentsRepository.create({
         rutUrl: documentUrls.rutUrl,
-        camaraComercioUrl: documentUrls.camaraComercioUrl,
-        cedulaRepresentanteUrl: documentUrls.cedulaRepresentanteUrl,
+        chamberCommerceUrl: documentUrls.chamberCommerceUrl,
+        legalManagerUrl: documentUrls.legalManagerUrl,
         company,
       });
     } else {
-      // ✅ Solo actualizar los archivos que se enviaron
       if (documentUrls.rutUrl) documents.rutUrl = documentUrls.rutUrl;
-      if (documentUrls.camaraComercioUrl) documents.camaraComercioUrl = documentUrls.camaraComercioUrl;
-      if (documentUrls.cedulaRepresentanteUrl) documents.cedulaRepresentanteUrl = documentUrls.cedulaRepresentanteUrl;
+      if (documentUrls.chamberCommerceUrl) documents.chamberCommerceUrl = documentUrls.chamberCommerceUrl;
+      if (documentUrls.legalManagerUrl) documents.legalManagerUrl = documentUrls.legalManagerUrl;
     }
 
     return this.documentsRepository.save(documents);
   }
 
-  // ✅ MÉTODO ACTUALIZADO PARA ARCHIVOS ESPECÍFICOS
   private async processUploadedFiles(files: {
     rutFile?: Express.Multer.File[],
-    camaraComercioFile?: Express.Multer.File[],
-    cedulaRepresentanteFile?: Express.Multer.File[],
+    chamberCommerceFile?: Express.Multer.File[],
+    managerIdFile?: Express.Multer.File[],
   }): Promise<any> {
     const uploadsDir = path.join(process.cwd(), 'uploads');
     
@@ -147,24 +144,22 @@ export class CompanyService {
         documentUrls.rutUrl = `http://localhost:3001/uploads/${fileName}`;
       }
 
-      // ✅ PROCESAR CÁMARA DE COMERCIO FILE
-      if (files.camaraComercioFile && files.camaraComercioFile[0]) {
-        const camaraFile = files.camaraComercioFile[0];
+      if (files.chamberCommerceFile && files.chamberCommerceFile[0]) {
+        const camaraFile = files.chamberCommerceFile[0];
         const fileName = `camara-${Date.now()}-${camaraFile.originalname}`;
         const filePath = path.join(uploadsDir, fileName);
         
         fs.writeFileSync(filePath, camaraFile.buffer);
-        documentUrls.camaraComercioUrl = `http://localhost:3001/uploads/${fileName}`;
+        documentUrls.chamberCommerceUrl = `http://localhost:3001/uploads/${fileName}`;
       }
 
-      // ✅ PROCESAR CÉDULA REPRESENTANTE FILE
-      if (files.cedulaRepresentanteFile && files.cedulaRepresentanteFile[0]) {
-        const cedulaFile = files.cedulaRepresentanteFile[0];
+      if (files.managerIdFile && files.managerIdFile[0]) {
+        const cedulaFile = files.managerIdFile[0];
         const fileName = `cedula-${Date.now()}-${cedulaFile.originalname}`;
         const filePath = path.join(uploadsDir, fileName);
         
         fs.writeFileSync(filePath, cedulaFile.buffer);
-        documentUrls.cedulaRepresentanteUrl = `http://localhost:3001/uploads/${fileName}`;
+        documentUrls.legalManagerUrl = `http://localhost:3001/uploads/${fileName}`;
       }
       
       return documentUrls;
@@ -190,7 +185,7 @@ export class CompanyService {
         company,
         sector: s.sector,
         subsector: s.subsector,
-        actividad: s.actividad,
+        activity: s.activity,
       }),
     );
 

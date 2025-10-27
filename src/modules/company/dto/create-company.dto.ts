@@ -1,8 +1,8 @@
 export class CreateCompanyDto {
   nit: string;
-  tipoEmpresa: string;
-  fechaConstitucion: string;
-  correoEmpresarial: string;
-  telefono: string;
-  representanteLegal: string;
+  companyType: string;
+  constitutionDate: string;
+  companyEmail: string;
+  phone: string;
+  legalManager: string;
 }

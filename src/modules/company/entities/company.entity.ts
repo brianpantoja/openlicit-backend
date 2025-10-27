@@ -22,20 +22,20 @@ export class Company {
   @Column({ unique: true })
   nit: string;
 
-  @Column({ name: 'tipo_empresa' })
-  tipoEmpresa: string;
+  @Column({ name: 'company_type' })
+  companyType: string;
 
-  @Column({ type: 'date', name: 'fecha_constitucion' })
-  fechaConstitucion: Date;
+  @Column({ type: 'date', name: 'constitution_date' })
+  constitutionDate: Date;
 
-  @Column({ name: 'correo_empresarial' })
-  correoEmpresarial: string;
+  @Column({ name: 'company_email' })
+  companyEmail: string;
 
   @Column()
-  telefono: string;
+  phone: string;
 
-  @Column({ name: 'representante_legal' })
-  representanteLegal: string;
+  @Column({ name: 'legal_representative' })
+  legalManager: string;
 
   @Column({ default: 'Pendiente' })
   status: 'Pendiente' | 'En progreso' | 'Completado';
