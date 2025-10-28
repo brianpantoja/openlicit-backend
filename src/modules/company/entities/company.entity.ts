@@ -22,7 +22,6 @@ export class Company {
   @Column({ unique: true })
   nit: string;
 
-<<<<<<< HEAD
   @Column({ name: 'company_type' })
   companyType: string;
 
@@ -37,22 +36,6 @@ export class Company {
 
   @Column({ name: 'legal_representative' })
   legalManager: string;
-=======
-  @Column({ name: 'tipo_empresa' })
-  tipoEmpresa: string;
-
-  @Column({ type: 'date', name: 'fecha_constitucion' })
-  fechaConstitucion: Date;
-
-  @Column({ name: 'correo_empresarial' })
-  correoEmpresarial: string;
-
-  @Column()
-  telefono: string;
-
-  @Column({ name: 'representante_legal' })
-  representanteLegal: string;
->>>>>>> main
 
   @Column({ default: 'Pendiente' })
   status: 'Pendiente' | 'En progreso' | 'Completado';
