@@ -8,7 +8,19 @@ import express from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.useGlobalPipes(new ValidationPipe());
+  
+  
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true, // Elimina propiedades que no están en el DTO
+      forbidNonWhitelisted: true, // Lanza error si hay propiedades no permitidas
+      transform: true, // Transforma los tipos automáticamente
+      transformOptions: {
+        enableImplicitConversion: true, // Convierte string a number, etc.
+      },
+    }),
+  );
+
   const configService = app.get(ConfigService);
   const port = configService.get<number>('app.port') || 3001;
 

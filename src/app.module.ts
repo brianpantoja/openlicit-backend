@@ -11,10 +11,10 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
-import { LicitacionesModule } from './modules/licitaciones/licitaciones.module';
 import { CompanyModule } from './modules/company/company.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
-
+import { UnspscModule } from './modules/unspsc/unspsc.module';
+import { ProcesosModule } from './modules/procesos/procesos.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -40,7 +40,7 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
     MulterModule.register({
       storage: memoryStorage(),
       limits: {
-        fileSize: 5 * 1024 * 1024, 
+        fileSize: 10 * 1024 * 1024, 
       },
       fileFilter: (req, file, cb) => {
       
@@ -54,12 +54,12 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
     }),
 
     HttpModule, 
-
     UsersModule,
     AuthModule,
-    LicitacionesModule,
     CompanyModule,
-    DashboardModule
+    DashboardModule, 
+    UnspscModule,
+    ProcesosModule,
   ],
   controllers: [AppController],
   providers: [AppService],
