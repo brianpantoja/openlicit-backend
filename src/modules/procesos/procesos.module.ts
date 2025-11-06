@@ -13,7 +13,7 @@ import { Unspsc } from '../unspsc/entities/unspsc.entity';
     TypeOrmModule.forFeature([
       EstadoProceso,
       TipoProceso,
-      Unspsc // ← CAMBIAR por Unspsc
+      Unspsc 
     ]),
   ],
   controllers: [ProcesosController],

@@ -6,8 +6,8 @@ export class TipoProceso {
   id: number;
 
   @Column()
-  nombre: string;
+  name: string;
 
   @Column({ nullable: true })
-  descripcion: string;
+  description: string;
 }

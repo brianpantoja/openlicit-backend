@@ -1,3 +1,4 @@
+// search-proceso.dto.ts
 import { IsOptional, IsString, IsNumber, IsDateString, IsArray, Min, IsPositive } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -46,6 +47,24 @@ export class SearchProcesoDto {
   @IsOptional()
   @IsDateString()
   estimatedOpeningDateTo?: string;
+
+  // Price range filters
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Type(() => Number)
+  basePriceMin?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Type(() => Number)
+  basePriceMax?: number;
+
+  // Region filter - NUEVO FILTRO
+  @IsOptional()
+  @IsString()
+  region?: string;
 
   // Pagination
   @IsOptional()

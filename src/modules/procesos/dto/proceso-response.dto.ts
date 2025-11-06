@@ -1,3 +1,4 @@
+// proceso-response.dto.ts
 export class ProcesoResponseDto {
   processId: string;
   reference: string;
@@ -13,6 +14,7 @@ export class ProcesoResponseDto {
   status?: { id: number; name: string };
   processType?: { id: number; name: string };
   unspsc?: { code: string; description: string };
+  secopLink: string;
 }
 
 export class SearchProcesoResponseDto {

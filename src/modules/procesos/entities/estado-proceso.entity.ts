@@ -6,8 +6,8 @@ export class EstadoProceso {
   id: number;
 
   @Column()
-  nombre: string;
+  name: string;
 
   @Column({ nullable: true })
-  descripcion: string;
+  description: string;
 }
