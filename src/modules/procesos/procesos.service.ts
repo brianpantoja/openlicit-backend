@@ -273,31 +273,52 @@ export class ProcesosService {
     return conditions;
   }
 
-  private mapSecopToProcesoDto(secopData: any): ProcesoResponseDto {
-    return {
-      processId: secopData.id_del_proceso,
-      reference: secopData.referencia_del_proceso,
-      title: secopData.nombre_del_procedimiento,
-      description: secopData.descripci_n_del_procedimiento,
-      publicationDate: secopData.fecha_de_publicacion_del ? 
-        new Date(secopData.fecha_de_publicacion_del) : undefined,
-      offerReceptionDate: secopData.fecha_de_recepcion_de ? 
-        new Date(secopData.fecha_de_recepcion_de) : undefined,
-      estimatedOpeningDate: secopData.fecha_de_apertura_de_respuesta ? 
-        new Date(secopData.fecha_de_apertura_de_respuesta) : undefined,
-      region: secopData.departamento_entidad,
-      entity: secopData.entidad,
-      basePrice: secopData.precio_base ? parseFloat(secopData.precio_base) : undefined,
-      contractingMode: secopData.modalidad_de_contratacion,
-      status: secopData.estado_del_procedimiento ? 
-        { id: 0, name: secopData.estado_del_procedimiento } : undefined,
-      processType: secopData.modalidad_de_contratacion ? 
-        { id: 0, name: secopData.modalidad_de_contratacion } : undefined,
-      unspsc: secopData.codigo_principal_de_categoria ? 
-        { code: secopData.codigo_principal_de_categoria, description: '' } : undefined,
-      secopLink: this.generateSecopLink(secopData.id_del_proceso)
-    };
-  }
+ private mapSecopToProcesoDto(secopData: any): ProcesoResponseDto {
+  // Función helper para parsear el precio base
+  const parseBasePrice = (price: any): number | undefined => {
+    if (!price) return undefined;
+    
+    // Si es número, retornarlo directamente
+    if (typeof price === 'number') return price;
+    
+    // Si es string, limpiarlo y convertir a número
+    if (typeof price === 'string') {
+      // Remover caracteres no numéricos excepto punto decimal
+      const cleaned = price.replace(/[^\d.,]/g, '');
+      // Reemplazar coma por punto para decimales
+      const normalized = cleaned.replace(',', '.');
+      const parsed = parseFloat(normalized);
+      
+      return isNaN(parsed) ? undefined : parsed;
+    }
+    
+    return undefined;
+  };
+
+  return {
+    processId: secopData.id_del_proceso,
+    reference: secopData.referencia_del_proceso,
+    title: secopData.nombre_del_procedimiento,
+    description: secopData.descripci_n_del_procedimiento,
+    publicationDate: secopData.fecha_de_publicacion_del ? 
+      new Date(secopData.fecha_de_publicacion_del) : undefined,
+    offerReceptionDate: secopData.fecha_de_recepcion_de ? 
+      new Date(secopData.fecha_de_recepcion_de) : undefined,
+    estimatedOpeningDate: secopData.fecha_de_apertura_de_respuesta ? 
+      new Date(secopData.fecha_de_apertura_de_respuesta) : undefined,
+    region: secopData.departamento_entidad,
+    entity: secopData.entidad,
+    basePrice: parseBasePrice(secopData.precio_base),
+    contractingMode: secopData.modalidad_de_contratacion,
+    status: secopData.estado_del_procedimiento ? 
+      { id: 0, name: secopData.estado_del_procedimiento } : undefined,
+    processType: secopData.modalidad_de_contratacion ? 
+      { id: 0, name: secopData.modalidad_de_contratacion } : undefined,
+    unspsc: secopData.codigo_principal_de_categoria ? 
+      { code: secopData.codigo_principal_de_categoria, description: '' } : undefined,
+    secopLink: this.generateSecopLink(secopData.id_del_proceso)
+  };
+}
 
   // Additional methods to get catalogs
   async getStatuses(): Promise<EstadoProceso[]> {
