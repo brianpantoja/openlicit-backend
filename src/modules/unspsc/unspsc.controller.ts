@@ -1,21 +1,19 @@
 // src/modules/unspsc/controllers/unspsc.controller.ts
-import { 
-  Controller, 
-  Get, 
-  Post, 
-  Body, 
-  Param, 
-  Query, 
-  UseGuards,
-  ValidationPipe 
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Query,
+  ValidationPipe,
 } from '@nestjs/common';
-/* import { AuthGuard } from '@nestjs/passport'; */
+
 import { UnspscService } from './unspsc.service';
 import { CreateUnspscDto } from './dto/create-unspsc.dto';
 import { UnspscSearchDto } from './dto/search-unspsc.dto';
 
 @Controller('unspsc')
-/* @UseGuards(AuthGuard('jwt')) */
 export class UnspscController {
   constructor(private readonly unspscService: UnspscService) {}
 
@@ -30,7 +28,9 @@ export class UnspscController {
   }
 
   @Get('search')
-  search(@Query(new ValidationPipe({ transform: true })) searchDto: UnspscSearchDto) {
+  search(
+    @Query(new ValidationPipe({ transform: true })) searchDto: UnspscSearchDto,
+  ) {
     return this.unspscService.search(searchDto);
   }
 
@@ -52,7 +52,7 @@ export class UnspscController {
   @Post(':code')
   update(
     @Param('code') code: string,
-    @Body() updateData: Partial<CreateUnspscDto>
+    @Body() updateData: Partial<CreateUnspscDto>,
   ) {
     return this.unspscService.update(code, updateData);
   }

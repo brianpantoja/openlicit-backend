@@ -20,12 +20,16 @@ export class LocationsController {
   }
 
   @Get('municipalities')
-  getMunicipalitiesByDepartment(@Query('department') department: string): string[] {
+  getMunicipalitiesByDepartment(
+    @Query('department') department: string,
+  ): string[] {
     return this.locationsService.getMunicipalitiesByDepartment(department);
   }
 
   @Get('search')
-  searchLocations(@Query('q') searchTerm: string): ColombiaLocationsResponseDto {
+  searchLocations(
+    @Query('q') searchTerm: string,
+  ): ColombiaLocationsResponseDto {
     return this.locationsService.searchLocations(searchTerm);
   }
 }

@@ -1,16 +1,14 @@
 // src/modules/unspsc/controllers/unspsc-import.controller.ts
-import { 
-  Controller, 
-  Post, 
-  Get, 
-  UseInterceptors, 
+import {
+  Controller,
+  Post,
+  Get,
+  UseInterceptors,
   UploadedFile,
-  UseGuards,
   HttpException,
-  HttpStatus
+  HttpStatus,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-/* import { AuthGuard } from '@nestjs/passport'; */
 import { UnspscImportService } from './unspsc-import.service';
 import { diskStorage } from 'multer';
 import * as path from 'path';
@@ -21,25 +19,33 @@ export class UnspscImportController {
   constructor(private readonly unspscImportService: UnspscImportService) {}
 
   @Post('excel')
-  @UseInterceptors(FileInterceptor('file', {
-    storage: diskStorage({
-      destination: './uploads/unspsc',
-      filename: (req, file, cb) => {
-        const uniqueName = `unspsc-import-${Date.now()}${path.extname(file.originalname)}`;
-        cb(null, uniqueName);
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: './uploads/unspsc',
+        filename: (req, file, cb) => {
+          const uniqueName = `unspsc-import-${Date.now()}${path.extname(file.originalname)}`;
+          cb(null, uniqueName);
+        },
+      }),
+      fileFilter: (req, file, cb) => {
+        if (
+          file.mimetype.includes('excel') ||
+          file.mimetype.includes('spreadsheet') ||
+          file.originalname.endsWith('.xlsx') ||
+          file.originalname.endsWith('.xls')
+        ) {
+          cb(null, true);
+        } else {
+          cb(new Error('Only Excel files are allowed'), false);
+        }
       },
+      limits: { fileSize: 50 * 1024 * 1024 }, // 50MB
     }),
-    fileFilter: (req, file, cb) => {
-      if (file.mimetype.includes('excel') || file.mimetype.includes('spreadsheet') || 
-          file.originalname.endsWith('.xlsx') || file.originalname.endsWith('.xls')) {
-        cb(null, true);
-      } else {
-        cb(new Error('Only Excel files are allowed'), false);
-      }
-    },
-    limits: { fileSize: 50 * 1024 * 1024 }, // 50MB
-  }))
-  async importExcel(@UploadedFile() file: Express.Multer.File) {
+  )
+  async importExcel(
+    @UploadedFile() file: Express.Multer.File,
+  ): Promise<{ imported: number; errors: Array<{ row: any; error: string }> }> {
     if (!file) {
       throw new HttpException('No file uploaded', HttpStatus.BAD_REQUEST);
     }
@@ -47,24 +53,31 @@ export class UnspscImportController {
   }
 
   @Post('csv')
-  @UseInterceptors(FileInterceptor('file', {
-    storage: diskStorage({
-      destination: './uploads/unspsc',
-      filename: (req, file, cb) => {
-        const uniqueName = `unspsc-import-${Date.now()}${path.extname(file.originalname)}`;
-        cb(null, uniqueName);
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: './uploads/unspsc',
+        filename: (req, file, cb) => {
+          const uniqueName = `unspsc-import-${Date.now()}${path.extname(file.originalname)}`;
+          cb(null, uniqueName);
+        },
+      }),
+      fileFilter: (req, file, cb) => {
+        if (
+          file.mimetype.includes('csv') ||
+          file.originalname.endsWith('.csv')
+        ) {
+          cb(null, true);
+        } else {
+          cb(new Error('Only CSV files are allowed'), false);
+        }
       },
+      limits: { fileSize: 50 * 1024 * 1024 }, // 50MB
     }),
-    fileFilter: (req, file, cb) => {
-      if (file.mimetype.includes('csv') || file.originalname.endsWith('.csv')) {
-        cb(null, true);
-      } else {
-        cb(new Error('Only CSV files are allowed'), false);
-      }
-    },
-    limits: { fileSize: 50 * 1024 * 1024 }, // 50MB
-  }))
-  async importCsv(@UploadedFile() file: Express.Multer.File) {
+  )
+  async importCsv(
+    @UploadedFile() file: Express.Multer.File,
+  ): Promise<{ imported: number; errors: Array<{ row: any; error: string }> }> {
     if (!file) {
       throw new HttpException('No file uploaded', HttpStatus.BAD_REQUEST);
     }
@@ -72,17 +85,17 @@ export class UnspscImportController {
   }
 
   @Post('clear')
-  async clearDatabase() {
+  async clearDatabase(): Promise<void> {
     return this.unspscImportService.clearDatabase();
   }
 
   @Post('test-data')
-  async testData() {
+  async testData(): Promise<void> {
     return this.unspscImportService.testWithSampleData();
   }
 
   @Get('stats')
-  async getStats() {
+  async getStats(): Promise<{ total: number; byLevel: any }> {
     return this.unspscImportService.getImportStats();
   }
 }

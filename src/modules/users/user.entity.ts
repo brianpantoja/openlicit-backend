@@ -18,7 +18,6 @@ export class User {
   @Column()
   phone: string;
 
-  
   @OneToOne(() => Company, (company) => company.owner, { nullable: true })
   company?: Company;
 }

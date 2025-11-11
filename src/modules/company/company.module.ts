@@ -9,8 +9,6 @@ import { CompanySector } from './entities/company-sector.entity';
 import { LocationsService } from './locations/locations.service';
 import { LocationsController } from './locations/locations.controller';
 
-
-
 @Module({
   imports: [
     TypeOrmModule.forFeature([

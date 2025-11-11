@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Company } from './entities/company.entity';
@@ -8,10 +12,15 @@ import { CompanySector } from './entities/company-sector.entity';
 import { CreateCompanyDto } from './dto/create-company.dto';
 import { UpdateCompanyDto } from './dto/update-company.dto';
 import { CreateCompanyLocationDto } from './dto/create-company-location.dto';
-import { CreateCompanyDocumentsDto } from './dto/create-company-documents.dto';
 import { CreateCompanySectorDto } from './dto/create-company-sector.dto';
 import * as fs from 'fs';
 import * as path from 'path';
+
+interface DocumentUrls {
+  rutUrl?: string;
+  chamberCommerceUrl?: string;
+  legalManagerUrl?: string;
+}
 
 @Injectable()
 export class CompanyService {
@@ -89,16 +98,16 @@ export class CompanyService {
   async setDocuments(
     ownerId: number,
     files: {
-      rutFile?: Express.Multer.File[],
-      chamberCommerceFile?: Express.Multer.File[],
-      managerIdFile?: Express.Multer.File[],
-    }
+      rutFile?: Express.Multer.File[];
+      chamberCommerceFile?: Express.Multer.File[];
+      managerIdFile?: Express.Multer.File[];
+    },
   ): Promise<CompanyDocuments> {
     const company = await this.findByOwner(ownerId);
     if (!company) throw new NotFoundException('Company not found');
 
-    const documentUrls = await this.processUploadedFiles(files);
-    
+    const documentUrls = this.processUploadedFiles(files); // Quitado el await
+
     let documents = await this.documentsRepository.findOne({
       where: { company: { id: company.id } },
     });
@@ -112,26 +121,28 @@ export class CompanyService {
       });
     } else {
       if (documentUrls.rutUrl) documents.rutUrl = documentUrls.rutUrl;
-      if (documentUrls.chamberCommerceUrl) documents.chamberCommerceUrl = documentUrls.chamberCommerceUrl;
-      if (documentUrls.legalManagerUrl) documents.legalManagerUrl = documentUrls.legalManagerUrl;
+      if (documentUrls.chamberCommerceUrl)
+        documents.chamberCommerceUrl = documentUrls.chamberCommerceUrl;
+      if (documentUrls.legalManagerUrl)
+        documents.legalManagerUrl = documentUrls.legalManagerUrl;
     }
 
     return this.documentsRepository.save(documents);
   }
 
-  private async processUploadedFiles(files: {
-    rutFile?: Express.Multer.File[],
-    chamberCommerceFile?: Express.Multer.File[],
-    managerIdFile?: Express.Multer.File[],
-  }): Promise<any> {
+  private processUploadedFiles(files: {
+    rutFile?: Express.Multer.File[];
+    chamberCommerceFile?: Express.Multer.File[];
+    managerIdFile?: Express.Multer.File[];
+  }): DocumentUrls {
     const uploadsDir = path.join(process.cwd(), 'uploads');
-    
+
     // Crear directorio si no existe
     if (!fs.existsSync(uploadsDir)) {
       fs.mkdirSync(uploadsDir, { recursive: true });
     }
-    
-    const documentUrls: any = {};
+
+    const documentUrls: DocumentUrls = {};
 
     try {
       // ✅ PROCESAR RUT FILE
@@ -139,7 +150,7 @@ export class CompanyService {
         const rutFile = files.rutFile[0];
         const fileName = `rut-${Date.now()}-${rutFile.originalname}`;
         const filePath = path.join(uploadsDir, fileName);
-        
+
         fs.writeFileSync(filePath, rutFile.buffer);
         documentUrls.rutUrl = `http://localhost:3001/uploads/${fileName}`;
       }
@@ -148,7 +159,7 @@ export class CompanyService {
         const camaraFile = files.chamberCommerceFile[0];
         const fileName = `camara-${Date.now()}-${camaraFile.originalname}`;
         const filePath = path.join(uploadsDir, fileName);
-        
+
         fs.writeFileSync(filePath, camaraFile.buffer);
         documentUrls.chamberCommerceUrl = `http://localhost:3001/uploads/${fileName}`;
       }
@@ -157,14 +168,18 @@ export class CompanyService {
         const cedulaFile = files.managerIdFile[0];
         const fileName = `cedula-${Date.now()}-${cedulaFile.originalname}`;
         const filePath = path.join(uploadsDir, fileName);
-        
+
         fs.writeFileSync(filePath, cedulaFile.buffer);
         documentUrls.legalManagerUrl = `http://localhost:3001/uploads/${fileName}`;
       }
-      
+
       return documentUrls;
     } catch (error) {
-      throw new InternalServerErrorException('Error al guardar archivos: ' + error.message);
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown error';
+      throw new InternalServerErrorException(
+        'Error al guardar archivos: ' + errorMessage,
+      );
     }
   }
 

@@ -5,16 +5,12 @@ import { ProcesosService } from './procesos.service';
 import { ProcesosController } from './procesos.controller';
 import { EstadoProceso } from './entities/estado-proceso.entity';
 import { TipoProceso } from './entities/tipo-proceso.entity';
-import { Unspsc } from '../unspsc/entities/unspsc.entity'; 
+import { Unspsc } from '../unspsc/entities/unspsc.entity';
 
 @Module({
   imports: [
-    HttpModule, 
-    TypeOrmModule.forFeature([
-      EstadoProceso,
-      TipoProceso,
-      Unspsc 
-    ]),
+    HttpModule,
+    TypeOrmModule.forFeature([EstadoProceso, TipoProceso, Unspsc]),
   ],
   controllers: [ProcesosController],
   providers: [ProcesosService],

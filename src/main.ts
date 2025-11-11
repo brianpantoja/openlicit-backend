@@ -8,8 +8,7 @@ import express from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  
-  
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true, // Elimina propiedades que no están en el DTO
@@ -33,9 +32,9 @@ async function bootstrap() {
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'],
-  }); 
-  
+  });
+
   await app.listen(port);
   console.log(`App corriendo en http://localhost:${port}`);
 }
-bootstrap();
+void bootstrap();

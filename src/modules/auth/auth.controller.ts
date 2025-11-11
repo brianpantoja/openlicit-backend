@@ -25,7 +25,7 @@ export class AuthController {
     @Body() data: RegisterDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const { access_token, user } = await this.authService.register(data); 
+    const { access_token, user } = await this.authService.register(data);
 
     res.cookie('secop_token', access_token, {
       httpOnly: true,
@@ -59,13 +59,15 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(AuthGuard('jwt'))
-  async me(@Req() req: Request) {
+  me(@Req() req: Request) {
+    // Quitado async
     return req.user;
   }
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
-  async logout(@Res({ passthrough: true }) res: Response) {
+  logout(@Res({ passthrough: true }) res: Response) {
+    // Quitado async
     res.cookie('secop_token', '', {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',

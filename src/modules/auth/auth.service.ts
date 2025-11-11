@@ -11,12 +11,14 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
   ) {}
-  
+
   async login(loginDto: LoginDto) {
     const { email, password } = loginDto;
 
     //  INCLUIR la relación company al buscar el usuario
-    const user = await this.usersService.findByEmail(email, { relations: ['company'] });
+    const user = await this.usersService.findByEmail(email, {
+      relations: ['company'],
+    });
     if (!user) {
       throw new UnauthorizedException('Credenciales inválidas');
     }
@@ -35,8 +37,8 @@ export class AuthService {
         name: user.name,
         email: user.email,
         phone: user.phone,
-        company: user.company, 
-      }
+        company: user.company,
+      },
     };
   }
 
@@ -49,8 +51,8 @@ export class AuthService {
     const newUser = await this.usersService.create({
       name: registerDto.name,
       email: registerDto.email,
-      password: registerDto.password, 
-      phone: registerDto.phone, 
+      password: registerDto.password,
+      phone: registerDto.phone,
     });
 
     const payload = { sub: newUser.id, email: newUser.email };
@@ -62,8 +64,8 @@ export class AuthService {
         name: newUser.name,
         email: newUser.email,
         phone: newUser.phone,
-        company: newUser.company, 
-      }
+        company: newUser.company,
+      },
     };
   }
 }

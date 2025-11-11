@@ -1,5 +1,12 @@
 // search-proceso.dto.ts
-import { IsOptional, IsString, IsNumber, IsDateString, IsArray, Min, IsPositive } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  IsNumber,
+  IsDateString,
+  Min,
+  IsPositive,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class SearchProcesoDto {
@@ -7,6 +14,18 @@ export class SearchProcesoDto {
   @IsOptional()
   @IsString()
   searchText?: string;
+
+  @IsOptional()
+  @IsString()
+  entityName?: string; // Para datosEntidad
+
+  @IsOptional()
+  @IsString()
+  processTitle?: string; // Para tituloProceso
+
+  @IsOptional()
+  @IsString()
+  processDescription?: string; // Para objetoProceso
 
   // Individual filters
   @IsOptional()
@@ -61,7 +80,7 @@ export class SearchProcesoDto {
   @Type(() => Number)
   basePriceMax?: number;
 
-  // Region filter - NUEVO FILTRO
+  // Region filter
   @IsOptional()
   @IsString()
   region?: string;

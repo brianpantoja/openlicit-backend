@@ -1,24 +1,26 @@
-import { 
-  Controller, 
-  Post, 
-  Get, 
-  Put, 
-  Body, 
-  UseGuards, 
-  Req, 
+import {
+  Controller,
+  Post,
+  Get,
+  Put,
+  Body,
+  UseGuards,
+  Req,
   UseInterceptors,
-  UploadedFiles 
+  UploadedFiles,
 } from '@nestjs/common';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { CompanyService } from './company.service';
 import { CreateCompanyDto } from './dto/create-company.dto';
 import { UpdateCompanyDto } from './dto/update-company.dto';
 import { CreateCompanyLocationDto } from './dto/create-company-location.dto';
-import { CreateCompanyDocumentsDto } from './dto/create-company-documents.dto';
 import { CreateCompanySectorDto } from './dto/create-company-sector.dto';
 import { AuthGuard } from '@nestjs/passport';
-import { User } from 'src/modules/auth/user.decorator';
 import type { Request } from 'express';
+
+interface AuthRequest extends Request {
+  user: { userId: number };
+}
 
 @Controller('company')
 @UseGuards(AuthGuard('jwt'))
@@ -27,57 +29,58 @@ export class CompanyController {
 
   // Obtener la empresa del usuario logueado
   @Get('me')
-  async getMyCompany(@User('userId') userId: number, @Req() req: Request) {
-    return this.companyService.findByOwner(userId);
+  async getMyCompany(@Req() req: AuthRequest) {
+    return this.companyService.findByOwner(req.user.userId);
   }
 
   // Crear empresa
   @Post()
-  create(@Body() createCompanyDto: CreateCompanyDto, @User('userId') userId: number, @Req() req: Request) {
-    return this.companyService.create(createCompanyDto, userId);
+  create(@Body() createCompanyDto: CreateCompanyDto, @Req() req: AuthRequest) {
+    return this.companyService.create(createCompanyDto, req.user.userId);
   }
 
   // Actualizar empresa
   @Put()
-  update(@Body() updateCompanyDto: UpdateCompanyDto, @User('userId') userId: number, @Req() req: Request) {
-    return this.companyService.update(userId, updateCompanyDto);
+  update(@Body() updateCompanyDto: UpdateCompanyDto, @Req() req: AuthRequest) {
+    return this.companyService.update(req.user.userId, updateCompanyDto);
   }
 
   // 🔹 Actualizar o registrar ubicación de la empresa
   @Put('location')
   updateLocation(
     @Body() locationDto: CreateCompanyLocationDto,
-    @User('userId') userId: number,
-    @Req() req: Request
+    @Req() req: AuthRequest,
   ) {
-    return this.companyService.setLocation(userId, locationDto);
+    return this.companyService.setLocation(req.user.userId, locationDto);
   }
 
   // 🔹 Actualizar documentos CON CAMPOS ESPECÍFICOS PARA CADA ARCHIVO
   @Put('documents')
-  @UseInterceptors(FileFieldsInterceptor([
-    { name: 'rutFile', maxCount: 1 },
-    { name: 'chamberCommerceFile', maxCount: 1 },
-    { name: 'managerIdFile', maxCount: 1 },
-  ]))
+  @UseInterceptors(
+    FileFieldsInterceptor([
+      { name: 'rutFile', maxCount: 1 },
+      { name: 'chamberCommerceFile', maxCount: 1 },
+      { name: 'managerIdFile', maxCount: 1 },
+    ]),
+  )
   updateDocuments(
-    @UploadedFiles() files: {
-      rutFile?: Express.Multer.File[],
-      chamberCommerceFile?: Express.Multer.File[],
-      managerIdFile?: Express.Multer.File[],
+    @UploadedFiles()
+    files: {
+      rutFile?: Express.Multer.File[];
+      chamberCommerceFile?: Express.Multer.File[];
+      managerIdFile?: Express.Multer.File[];
     },
-    @User('userId') userId: number,
+    @Req() req: AuthRequest,
   ) {
-    return this.companyService.setDocuments(userId, files);
+    return this.companyService.setDocuments(req.user.userId, files);
   }
 
   // 🔹 Actualizar o registrar sectores y actividades de la empresa
   @Put('sectors')
   updateSectors(
-    @Body() sectorDto: CreateCompanySectorDto | CreateCompanySectorDto[], 
-    @User('userId') userId: number,
-    @Req() req: Request
+    @Body() sectorDto: CreateCompanySectorDto | CreateCompanySectorDto[],
+    @Req() req: AuthRequest,
   ) {
-    return this.companyService.setSectors(userId, sectorDto);
+    return this.companyService.setSectors(req.user.userId, sectorDto);
   }
 }

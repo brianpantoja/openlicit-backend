@@ -7,7 +7,6 @@ import {
   JoinColumn,
   CreateDateColumn,
   UpdateDateColumn,
-  ManyToOne,
 } from 'typeorm';
 import { User } from '../../users/user.entity'; // Asegúrate de importar tu entity User
 import { CompanyLocation } from './company-location.entity';
