@@ -1,22 +1,23 @@
+// src/modules/company/entities/company.entity.ts
 import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
   OneToOne,
-  OneToMany,
   JoinColumn,
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { User } from '../../users/user.entity'; // Asegúrate de importar tu entity User
-import { CompanyLocation } from './company-location.entity';
+import { User } from '../../users/user.entity';
 import { CompanyDocuments } from './company-documents.entity';
-import { CompanySector } from './company-sector.entity';
 
 @Entity('companies')
 export class Company {
   @PrimaryGeneratedColumn('uuid')
   id: string;
+
+  @Column({ name: 'company_name' })
+  companyName: string;
 
   @Column({ unique: true })
   nit: string;
@@ -36,24 +37,28 @@ export class Company {
   @Column({ name: 'legal_representative' })
   legalManager: string;
 
+  @Column()
+  department: string;
+
+  @Column()
+  municipality: string;
+
+  @Column()
+  sector: string;
+
   @Column({ default: 'Pendiente' })
   status: 'Pendiente' | 'En progreso' | 'Completado';
 
-  // Relación con el propietario
   @OneToOne(() => User, (user) => user.company, { eager: true })
-  @JoinColumn() // importante, define la columna ownerId en companies
+  @JoinColumn()
   owner: User;
 
-  @OneToOne(() => CompanyLocation, (loc) => loc.company, { cascade: true })
-  @JoinColumn()
-  location: CompanyLocation;
-
-  @OneToOne(() => CompanyDocuments, (docs) => docs.company, { cascade: true })
+  @OneToOne(() => CompanyDocuments, (docs) => docs.company, {
+    cascade: true,
+    eager: true,
+  })
   @JoinColumn()
   documents: CompanyDocuments;
-
-  @OneToMany(() => CompanySector, (sector) => sector.company, { cascade: true })
-  sectors: CompanySector[];
 
   @CreateDateColumn()
   createdAt: Date;

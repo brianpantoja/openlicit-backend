@@ -118,7 +118,6 @@ export class ProcesosService {
 
     const whereConditions: string[] = [];
 
-    // ✅ ESTRATEGIA MEJORADA: Búsqueda por campos específicos (SIEMPRE se aplican si existen)
     if (entityName) {
       whereConditions.push(
         `lower(entidad) like '%${entityName.toLowerCase()}%'`,
