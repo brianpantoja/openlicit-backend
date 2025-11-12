@@ -1,4 +1,3 @@
-// src/modules/company/entities/company-documents.entity.ts
 import { Entity, PrimaryGeneratedColumn, Column, OneToOne } from 'typeorm';
 import { Company } from './company.entity';
 
@@ -7,7 +6,7 @@ export class CompanyDocuments {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  // DOCUMENTOS LEGALES (3 campos)
+  // Documentos Legales
   @Column({ name: 'legal_document_1_url', nullable: true })
   legalDocument1Url: string;
 
@@ -17,7 +16,7 @@ export class CompanyDocuments {
   @Column({ name: 'legal_document_3_url', nullable: true })
   legalDocument3Url: string;
 
-  // DOCUMENTOS FINANCIEROS (3 campos)
+  // Documentos Financieros
   @Column({ name: 'financial_document_1_url', nullable: true })
   financialDocument1Url: string;
 
@@ -27,7 +26,7 @@ export class CompanyDocuments {
   @Column({ name: 'financial_document_3_url', nullable: true })
   financialDocument3Url: string;
 
-  //DOCUMENTOS TÉCNICOS (3 campos)
+  // Documentos Técnicos
   @Column({ name: 'technical_document_1_url', nullable: true })
   technicalDocument1Url: string;
 

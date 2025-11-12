@@ -1,4 +1,3 @@
-// src/modules/company/dto/update-company-documents.dto.ts
 export class UpdateCompanyDocumentsDto {
   // Documentos Legales
   legalDocument1?: Express.Multer.File[];

@@ -1,4 +1,3 @@
-// src/modules/company/entities/company.entity.ts
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -28,6 +27,9 @@ export class Company {
   @Column({ type: 'date', name: 'constitution_date' })
   constitutionDate: Date;
 
+  @Column({ name: 'years_of_experience', nullable: true })
+  yearsOfExperience: number;
+
   @Column({ name: 'company_email' })
   companyEmail: string;
 
@@ -49,7 +51,7 @@ export class Company {
   @Column({ default: 'Pendiente' })
   status: 'Pendiente' | 'En progreso' | 'Completado';
 
-  @OneToOne(() => User, (user) => user.company, { eager: true })
+  @OneToOne(() => User, (user) => user.company)
   @JoinColumn()
   owner: User;
 
