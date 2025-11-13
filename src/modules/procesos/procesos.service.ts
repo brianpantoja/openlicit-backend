@@ -289,14 +289,68 @@ export class ProcesosService {
     return mapping[status] || status;
   }
 
-  private generateProcessTypeConditions(typeName: string): string[] {
-    const conditions: string[] = [];
-    const nameLower = typeName.toLowerCase();
+  private generateProcessTypeConditions(nombreTipo: string): string[] {
+    const condiciones: string[] = [];
 
-    // Búsqueda flexible por nombre del tipo
-    conditions.push(`lower(modalidad_de_contratacion) like '%${nameLower}%'`);
+    // ✅ MAPEO COMPLETO DEL COMMIT QUE SÍ FUNCIONABA
+    const mapeoSecop: { [key: string]: string[] } = {
+      'solicitud de informacion a los proveedores': [
+        'Solicitud de información a los Proveedores',
+      ],
+      'licitacion publica': ['Licitación pública'],
+      'contratacion directa': ['Contratación directa'],
+      'contratacion directa (con ofertas)': [
+        'Contratación Directa (con ofertas)',
+      ],
+      'minima cuantia': ['Mínima cuantía'],
+      'contratacion regimen especial': ['Contratación régimen especial'],
+      'contratacion regimen especial (con ofertas)': [
+        'Contratación régimen especial (con ofertas)',
+      ],
+      'seleccion abreviada de menor cuantia': [
+        'Selección Abreviada de Menor Cuantía',
+      ],
+      'seleccion abreviada subasta inversa': [
+        'Selección abreviada subasta inversa',
+      ],
+      'seleccion abreviada menor cuantia sin manifestacion de interes': [
+        'Seleccion Abreviada Menor Cuantia Sin Manifestacion Interes',
+      ],
+      'licitacion publica acuerdo marco de precios': [
+        'Licitación Pública Acuerdo Marco de Precios',
+      ],
+      'licitacion publica obra publica': ['Licitación pública Obra Publica'],
+      'concurso de meritos con precalificacion': [
+        'Concurso de méritos con precalificación',
+      ],
+      'concurso de meritos abierto': ['Concurso de méritos abierto'],
+      'enajenacion de bienes con subasta': [
+        'Enajenación de bienes con subasta',
+      ],
+      'enajenacion de bienes con sobre cerrado': [
+        'Enajenación de bienes con sobre cerrado',
+      ],
+      'subasta de prueba': ['Subasta de prueba'],
+    };
 
-    return conditions;
+    const nombreLower = nombreTipo.toLowerCase();
+
+    // Si tenemos mapeo definido, usar las variantes del SECOP
+    if (mapeoSecop[nombreLower]) {
+      mapeoSecop[nombreLower].forEach((varianteSecop) => {
+        condiciones.push(`modalidad_de_contratacion = '${varianteSecop}'`);
+      });
+    } else {
+      // Por defecto, búsqueda exacta con nuestro nombre
+      condiciones.push(`modalidad_de_contratacion = '${nombreTipo}'`);
+    }
+
+    // Siempre incluir búsqueda parcial por seguridad
+    condiciones.push(
+      `lower(modalidad_de_contratacion) like '%${nombreLower}%'`,
+    );
+
+    return condiciones;
   }
 
   private mapSecopToProcesoDto(secopData: SecopProcess): ProcesoResponseDto {
