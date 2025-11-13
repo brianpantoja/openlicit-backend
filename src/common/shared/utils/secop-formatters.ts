@@ -152,6 +152,7 @@ export const formatRegionForSecop = (region: string): string => {
     'el espinal': 'Tolima',
     purificacion: 'Tolima',
     purificación: 'Tolima',
+    guamo: 'Tolima',
 
     // ========== META ==========
     villavicencio: 'Meta',
