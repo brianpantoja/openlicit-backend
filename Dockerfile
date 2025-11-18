@@ -7,8 +7,7 @@ WORKDIR /app
 COPY package*.json ./
 COPY nest-cli.json ./
 COPY tsconfig*.json ./
-COPY apps ./apps
-COPY libs ./libs
+COPY ./ ./apps
 
 # Usa install normal para evitar el problema del lock (como dijiste)
 RUN npm install --no-audit --no-fund
