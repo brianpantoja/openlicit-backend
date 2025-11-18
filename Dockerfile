@@ -28,7 +28,7 @@ RUN addgroup -g 1001 -S nodejs && adduser -S nest -u 1001
 WORKDIR /app
 
 ARG APP_NAME=secop-api
-ARG PORT=4009
+ARG PORT=3001
 ENV NODE_ENV=production \
     APP_NAME=${APP_NAME} \
     PORT=${PORT} \

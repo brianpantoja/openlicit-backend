@@ -5,6 +5,6 @@ metadata:
 spec:
   type: ClusterIP
   ports:
-    - port: 4009
-      targetPort: 4009
+    - port: 3001
+      targetPort: 3001
       nodePort: null
