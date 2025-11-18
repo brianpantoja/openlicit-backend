@@ -22,7 +22,7 @@ async function bootstrap() {
 
   const configService = app.get(ConfigService);
   const port = configService.get<number>('app.port') || 3001;
-
+  app.setGlobalPrefix('api');
   app.use(cookieParser());
 
   app.use('/uploads', express.static(join(process.cwd(), 'uploads')));
