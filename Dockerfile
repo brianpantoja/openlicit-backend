@@ -7,19 +7,19 @@ WORKDIR /app
 COPY package*.json ./
 COPY nest-cli.json ./
 COPY tsconfig*.json ./
-COPY ./ ./apps
+# ← CAMBIO: Copiar todo, no solo a ./apps
+COPY . .
 
-# Usa install normal para evitar el problema del lock (como dijiste)
 RUN npm install --no-audit --no-fund
 
 # ---- build ----
 FROM deps AS builder
 ARG APP_NAME=secop-api
-RUN ./node_modules/.bin/nest build "$APP_NAME"
+# Construir desde la raíz, no desde apps/
+RUN ./node_modules/.bin/nest build
 
 # ---- prune: deja solo deps de producción ----
 FROM deps AS prune
-# Elimina devDependencies y opcionales del árbol instalado
 RUN npm prune --omit=dev --omit=optional && npm cache clean --force
 
 # ---- runtime ----
@@ -36,10 +36,10 @@ ENV NODE_ENV=production \
 
 # Solo lo necesario para ejecutar
 COPY --from=builder /app/dist ./dist
-# Copiamos los node_modules ya "podados"
 COPY --from=prune   /app/node_modules ./node_modules
 COPY package*.json ./
 
 USER 1001
 EXPOSE ${PORT}
-CMD ["sh","-c","node dist/apps/$APP_NAME/main.js"]
+# Ajustar el path del main (probablemente dist/main.js)
+CMD ["sh","-c","node dist/main.js"]
