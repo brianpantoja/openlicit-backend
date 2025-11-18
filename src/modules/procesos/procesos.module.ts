@@ -1,19 +1,16 @@
+// src/modules/procesos/procesos.module.ts
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { HttpModule } from '@nestjs/axios';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProcesosService } from './procesos.service';
 import { ProcesosController } from './procesos.controller';
 import { EstadoProceso } from './entities/estado-proceso.entity';
 import { TipoProceso } from './entities/tipo-proceso.entity';
-import { Unspsc } from '../unspsc/entities/unspsc.entity';
 
 @Module({
-  imports: [
-    HttpModule,
-    TypeOrmModule.forFeature([EstadoProceso, TipoProceso, Unspsc]),
-  ],
+  imports: [HttpModule, TypeOrmModule.forFeature([EstadoProceso, TipoProceso])],
   controllers: [ProcesosController],
   providers: [ProcesosService],
-  exports: [ProcesosService],
+  exports: [ProcesosService], // ← ESTA LÍNEA ES CRÍTICA
 })
 export class ProcesosModule {}

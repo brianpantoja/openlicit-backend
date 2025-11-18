@@ -408,4 +408,27 @@ export class ProcesosService {
   async getProcessTypes(): Promise<TipoProceso[]> {
     return this.tipoProcesoRepository.find();
   }
+  // En procesos.service.ts, agregar este método:
+
+  async findProcessById(processId: string): Promise<ProcesoResponseDto | null> {
+    try {
+      const params = {
+        $where: `id_del_proceso = '${processId}'`,
+        $limit: 1,
+      };
+
+      const response = await firstValueFrom(
+        this.httpService.get<SecopProcess[]>(this.SECOP_API_URL, { params }),
+      );
+
+      if (response.data && response.data.length > 0) {
+        return this.mapSecopToProcesoDto(response.data[0]);
+      }
+
+      return null;
+    } catch (error) {
+      console.error('Error al buscar proceso por ID:', error);
+      return null;
+    }
+  }
 }

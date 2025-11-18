@@ -15,6 +15,7 @@ import { CompanyModule } from './modules/company/company.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { UnspscModule } from './modules/unspsc/unspsc.module';
 import { ProcesosModule } from './modules/procesos/procesos.module';
+import { TrackingModule } from './modules/tracking/tracking.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -61,6 +62,7 @@ import { ProcesosModule } from './modules/procesos/procesos.module';
     DashboardModule,
     UnspscModule,
     ProcesosModule,
+    TrackingModule,
   ],
   controllers: [AppController],
   providers: [AppService],
