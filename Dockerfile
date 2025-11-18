@@ -39,6 +39,8 @@ COPY --from=builder /app/dist ./dist
 COPY --from=prune   /app/node_modules ./node_modules
 COPY package*.json ./
 
+RUN mkdir -p /app/uploads && chown -R 1001:1001 /app
+
 USER 1001
 EXPOSE ${PORT}
 # Ajustar el path del main (probablemente dist/main.js)
