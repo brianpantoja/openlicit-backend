@@ -13,21 +13,35 @@ import { EstadoProceso } from './entities/estado-proceso.entity';
 import { TipoProceso } from './entities/tipo-proceso.entity';
 import { formatRegionForSecop } from 'src/common/shared/utils/secop-formatters';
 
-// ✅ INTERFACES PARA DATOS SECOP
 interface SecopProcess {
   id_del_proceso: string;
-  referencia_del_proceso: string;
-  nombre_del_procedimiento: string;
-  descripci_n_del_procedimiento: string;
-  fecha_de_publicacion_del: string;
-  fecha_de_recepcion_de: string;
-  fecha_de_apertura_de_respuesta: string;
-  departamento_entidad: string;
-  entidad: string;
-  precio_base: string | number;
-  modalidad_de_contratacion: string;
-  estado_del_procedimiento: string;
-  codigo_principal_de_categoria: string;
+  referencia_del_proceso?: string;
+  nombre_del_procedimiento?: string;
+  descripci_n_del_procedimiento?: string;
+  fecha_de_publicacion_del?: string;
+  fecha_de_recepcion_de?: string;
+  fecha_de_apertura_de_respuesta?: string;
+  departamento_entidad?: string;
+  entidad?: string;
+  precio_base?: string | number;
+  modalidad_de_contratacion?: string;
+  estado_del_procedimiento?: string;
+  codigo_principal_de_categoria?: string;
+
+  nit_entidad?: string;
+  ciudad_entidad?: string;
+  ordenentidad?: string;
+  fase?: string;
+  duracion?: string | number;
+  unidad_de_duracion?: string;
+  tipo_de_contrato?: string;
+  adjudicado?: string;
+  valor_total_adjudicacion?: string | number;
+  fecha_adjudicacion?: string;
+  proveedores_unicos_con?: string | number;
+  visualizaciones_del?: string | number;
+  numero_de_lotes?: string | number;
+  urlproceso?: { url?: string } | string;
 }
 
 interface SecopApiParams {
@@ -292,7 +306,6 @@ export class ProcesosService {
   private generateProcessTypeConditions(nombreTipo: string): string[] {
     const condiciones: string[] = [];
 
-    // ✅ MAPEO COMPLETO DEL COMMIT QUE SÍ FUNCIONABA
     const mapeoSecop: { [key: string]: string[] } = {
       'solicitud de informacion a los proveedores': [
         'Solicitud de información a los Proveedores',
@@ -354,13 +367,15 @@ export class ProcesosService {
   }
 
   private mapSecopToProcesoDto(secopData: SecopProcess): ProcesoResponseDto {
-    const parseBasePrice = (price: string | number): number | undefined => {
-      if (!price) return undefined;
+    const parseNumber = (
+      value: string | number | undefined,
+    ): number | undefined => {
+      if (!value && value !== 0) return undefined;
 
-      if (typeof price === 'number') return price;
+      if (typeof value === 'number') return value;
 
-      if (typeof price === 'string') {
-        const cleaned = price.replace(/[^\d.,]/g, '');
+      if (typeof value === 'string') {
+        const cleaned = value.replace(/[^\d.,]/g, '');
         const normalized = cleaned.replace(',', '.');
         const parsed = parseFloat(normalized);
         return isNaN(parsed) ? undefined : parsed;
@@ -369,10 +384,36 @@ export class ProcesosService {
       return undefined;
     };
 
-    const safeDate = (dateString: string): Date | undefined => {
+    const parseBoolean = (value: string | undefined): boolean | undefined => {
+      if (!value) return undefined;
+      return (
+        value.toLowerCase() === 'si' ||
+        value.toLowerCase() === 'true' ||
+        value === '1'
+      );
+    };
+
+    const safeDate = (dateString: string | undefined): Date | undefined => {
       if (!dateString) return undefined;
       const date = new Date(dateString);
       return isNaN(date.getTime()) ? undefined : date;
+    };
+
+    // Manejar urlproceso que viene como objeto
+    const parseSecopLink = (
+      urlProceso: { url?: string } | string | undefined,
+    ): string | undefined => {
+      if (!urlProceso) return this.generateSecopLink(secopData.id_del_proceso);
+
+      if (typeof urlProceso === 'string') {
+        return urlProceso;
+      }
+
+      if (typeof urlProceso === 'object' && urlProceso.url) {
+        return urlProceso.url;
+      }
+
+      return this.generateSecopLink(secopData.id_del_proceso);
     };
 
     return {
@@ -385,8 +426,24 @@ export class ProcesosService {
       estimatedOpeningDate: safeDate(secopData.fecha_de_apertura_de_respuesta),
       region: secopData.departamento_entidad,
       entity: secopData.entidad,
-      basePrice: parseBasePrice(secopData.precio_base),
+      basePrice: parseNumber(secopData.precio_base),
       contractingMode: secopData.modalidad_de_contratacion,
+
+      entityNit: secopData.nit_entidad,
+      entityCity: secopData.ciudad_entidad,
+      entityOrder: secopData.ordenentidad,
+      phase: secopData.fase,
+      duration: parseNumber(secopData.duracion),
+      durationUnit: secopData.unidad_de_duracion,
+      contractType: secopData.tipo_de_contrato,
+      procedureState: secopData.estado_del_procedimiento,
+      adjudicated: parseBoolean(secopData.adjudicado),
+      adjudicatedValue: parseNumber(secopData.valor_total_adjudicacion),
+      adjudicatedDate: safeDate(secopData.fecha_adjudicacion),
+      providersWithOffers: parseNumber(secopData.proveedores_unicos_con),
+      visualizations: parseNumber(secopData.visualizaciones_del),
+      lotsNumber: parseNumber(secopData.numero_de_lotes),
+
       status: secopData.estado_del_procedimiento
         ? { id: 0, name: secopData.estado_del_procedimiento }
         : undefined,
@@ -396,7 +453,7 @@ export class ProcesosService {
       unspsc: secopData.codigo_principal_de_categoria
         ? { code: secopData.codigo_principal_de_categoria, description: '' }
         : undefined,
-      secopLink: this.generateSecopLink(secopData.id_del_proceso),
+      secopLink: parseSecopLink(secopData.urlproceso), // ✅ Manejo correcto de urlproceso
     };
   }
 
@@ -408,7 +465,6 @@ export class ProcesosService {
   async getProcessTypes(): Promise<TipoProceso[]> {
     return this.tipoProcesoRepository.find();
   }
-  // En procesos.service.ts, agregar este método:
 
   async findProcessById(processId: string): Promise<ProcesoResponseDto | null> {
     try {
