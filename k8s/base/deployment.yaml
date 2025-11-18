@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: secop-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: secop-api
+  template:
+    metadata:
+      labels:
+        app: secop-api
+    spec:
+      # Asegura permisos sobre el volumen con el mismo uid/gid que usa la imagen (USER 1001)
+      securityContext:
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        fsGroupChangePolicy: "OnRootMismatch"
+
+      # Si tu StorageClass crea el PV con permisos restrictivos,
+      # este initContainer asegura ownership correcto (puedes quitarlo si no es necesario)
+      initContainers:
+        - name: fix-perms
+          image: busybox:1.36
+          command: ["sh","-c","mkdir -p /data/uploads && chown -R 1001:1001 /data/uploads || true"]
+          volumeMounts:
+            - name: uploads
+              mountPath: /data/uploads
+
+      containers:
+        - name: secop-api
+          image: localhost:5000/secop/secop-api:dev  # el pipeline luego hace 'set image'
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 4009
+          envFrom:
+            - configMapRef:
+                name: secop-env-file
+            - secretRef:
+                name: secop-secrets-file
+
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 4009
+            failureThreshold: 30
+            periodSeconds: 2
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 4009
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            failureThreshold: 6
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 4009
+            initialDelaySeconds: 20
+            periodSeconds: 10
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          volumeMounts:
+            - name: uploads
+              mountPath: /data/uploads   # coincide con UPLOAD_DIR del ConfigMap
+
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: secop-api-uploads-pvc

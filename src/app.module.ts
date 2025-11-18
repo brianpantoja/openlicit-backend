@@ -16,6 +16,8 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { UnspscModule } from './modules/unspsc/unspsc.module';
 import { ProcesosModule } from './modules/procesos/procesos.module';
 import { TrackingModule } from './modules/tracking/tracking.module';
+import { HealthController } from './health.controller';
+import { HealthService } from './health.service';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -64,7 +66,7 @@ import { TrackingModule } from './modules/tracking/tracking.module';
     ProcesosModule,
     TrackingModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [AppController, HealthController],
+  providers: [AppService, HealthService],
 })
 export class AppModule {}
