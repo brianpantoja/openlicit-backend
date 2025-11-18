@@ -22,4 +22,4 @@ type: Opaque
 stringData:
   JWT_SECRET: "super-secreto-compartido"
   DB_USER: "hruser"
-  DB_PASS: "cambia-esta-clave"
+  DB_PASSWORD: "cambia-esta-clave"
