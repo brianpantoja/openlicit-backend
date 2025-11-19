@@ -1,5 +1,11 @@
 // src/modules/tracking/dto/create-tracking.dto.ts
-import { IsString, IsBoolean, IsOptional, IsEnum } from 'class-validator';
+import {
+  IsString,
+  IsBoolean,
+  IsOptional,
+  IsEnum,
+  IsObject,
+} from 'class-validator';
 import { TrackingStatus } from '../entities/tracking.entity';
 
 export class CreateTrackingDto {
@@ -17,4 +23,8 @@ export class CreateTrackingDto {
   @IsOptional()
   @IsEnum(TrackingStatus)
   status?: TrackingStatus;
+
+  @IsOptional()
+  @IsObject()
+  processData?: any;
 }

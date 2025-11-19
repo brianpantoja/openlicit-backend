@@ -6,6 +6,9 @@ import {
   MaxLength,
   Matches,
   IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsArray,
 } from 'class-validator';
 
 export class CreateCompanyDto {
@@ -60,4 +63,44 @@ export class CreateCompanyDto {
   @MinLength(2, { message: 'El sector debe tener al menos 2 caracteres' })
   @MaxLength(100, { message: 'El sector es demasiado largo' })
   sector: string;
+
+  // ✅ NUEVOS CAMPOS OPCIONALES PARA EVALUACIÓN MEJORADA
+  @IsOptional()
+  @IsNumber()
+  yearsOfExperience?: number;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  unspscCodes?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  contractSpecializations?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  operatingRegions?: string[];
+
+  @IsOptional()
+  @IsNumber()
+  financialCapacity?: number;
+
+  @IsOptional()
+  @IsNumber()
+  employeeCount?: number;
+
+  @IsOptional()
+  @IsNumber()
+  annualRevenue?: number;
+
+  @IsOptional()
+  @IsNumber()
+  previousContractsCount?: number;
+
+  @IsOptional()
+  @IsNumber()
+  maxContractValue?: number;
 }
