@@ -48,6 +48,52 @@ export class Company {
   @Column()
   sector: string;
 
+  @Column({ name: 'unspsc_codes', type: 'simple-array', nullable: true })
+  unspscCodes: string[]; // Códigos UNSPSC específicos de la empresa
+
+  @Column({
+    name: 'contract_specializations',
+    type: 'simple-array',
+    nullable: true,
+  })
+  contractSpecializations: string[]; // Tipos de contrato especializados
+
+  @Column({ name: 'operating_regions', type: 'simple-array', nullable: true })
+  operatingRegions: string[]; // Regiones donde opera
+
+  @Column({
+    name: 'financial_capacity',
+    type: 'decimal',
+    precision: 15,
+    scale: 2,
+    nullable: true,
+  })
+  financialCapacity: number; // Capacidad económica máxima
+
+  @Column({ name: 'employee_count', nullable: true })
+  employeeCount: number; // Número de empleados
+
+  @Column({
+    name: 'annual_revenue',
+    type: 'decimal',
+    precision: 15,
+    scale: 2,
+    nullable: true,
+  })
+  annualRevenue: number; // Ingresos anuales
+
+  @Column({ name: 'previous_contracts_count', nullable: true })
+  previousContractsCount: number; // Número de contratos anteriores
+
+  @Column({
+    name: 'max_contract_value',
+    type: 'decimal',
+    precision: 15,
+    scale: 2,
+    nullable: true,
+  })
+  maxContractValue: number; // Valor máximo de contrato que puede manejar
+
   @Column({ default: 'Pendiente' })
   status: 'Pendiente' | 'En progreso' | 'Completado';
 

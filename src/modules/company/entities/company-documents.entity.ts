@@ -36,6 +36,16 @@ export class CompanyDocuments {
   @Column({ name: 'technical_document_3_url', nullable: true })
   technicalDocument3Url: string;
 
+  // ✅ NUEVOS: Documentos específicos por experiencia
+  @Column({ name: 'experience_certificates_url', nullable: true })
+  experienceCertificatesUrl: string;
+
+  @Column({ name: 'financial_statements_url', nullable: true })
+  financialStatementsUrl: string;
+
+  @Column({ name: 'tax_certificates_url', nullable: true })
+  taxCertificatesUrl: string;
+
   @OneToOne(() => Company, (company) => company.documents)
   company: Company;
 }
