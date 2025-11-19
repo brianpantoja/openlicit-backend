@@ -11,6 +11,8 @@ data:
   DB_NAME: "secop-qa"
   RMQ_URL: "amqp://hruser:hrpass@rabbitmq.utils-back.svc.cluster.local:5672"
   UPLOAD_DIR: "/data/uploads"
+  app:
+    port: 3001
 
 ---
 apiVersion: v1
