@@ -7,7 +7,10 @@ export interface JwtPayload {
   sub: number;
   email: string;
 }
-
+export interface UserPayload {
+  userId: number;
+  email: string;
+}
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(configService: ConfigService) {
@@ -19,7 +22,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  validate(payload: JwtPayload): JwtPayload {
-    return payload;
+  validate(payload: JwtPayload): UserPayload {
+    return {
+      userId: payload.sub,
+      email: payload.email,
+    };
   }
 }
