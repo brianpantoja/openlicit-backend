@@ -3,25 +3,15 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Company } from './entities/company.entity';
 import { CompanyService } from './company.service';
 import { CompanyController } from './company.controller';
-import { CompanyLocation } from './entities/company-location.entity';
 import { CompanyDocuments } from './entities/company-documents.entity';
-import { CompanySector } from './entities/company-sector.entity';
-import { LocationsService } from './locations/locations.service';
+import { User } from '../users/user.entity';
 import { LocationsController } from './locations/locations.controller';
-
-
+import { LocationsService } from './locations/locations.service';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([
-      Company,
-      CompanyLocation,
-      CompanyDocuments,
-      CompanySector,
-    ]),
-  ],
+  imports: [TypeOrmModule.forFeature([Company, CompanyDocuments, User])],
   controllers: [CompanyController, LocationsController],
   providers: [CompanyService, LocationsService],
-  exports: [CompanyService, LocationsService],
+  exports: [CompanyService],
 })
 export class CompanyModule {}

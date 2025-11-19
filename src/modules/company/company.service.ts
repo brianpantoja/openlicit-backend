@@ -1,17 +1,30 @@
-import { Injectable, NotFoundException, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  InternalServerErrorException,
+  ConflictException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Company } from './entities/company.entity';
-import { CompanyLocation } from './entities/company-location.entity';
 import { CompanyDocuments } from './entities/company-documents.entity';
-import { CompanySector } from './entities/company-sector.entity';
 import { CreateCompanyDto } from './dto/create-company.dto';
 import { UpdateCompanyDto } from './dto/update-company.dto';
-import { CreateCompanyLocationDto } from './dto/create-company-location.dto';
-import { CreateCompanyDocumentsDto } from './dto/create-company-documents.dto';
-import { CreateCompanySectorDto } from './dto/create-company-sector.dto';
+import { UpdateCompanyDocumentsDto } from './dto/update-company-documents.dto';
 import * as fs from 'fs';
 import * as path from 'path';
+
+interface DocumentUrls {
+  legalDocument1Url?: string;
+  legalDocument2Url?: string;
+  legalDocument3Url?: string;
+  financialDocument1Url?: string;
+  financialDocument2Url?: string;
+  financialDocument3Url?: string;
+  technicalDocument1Url?: string;
+  technicalDocument2Url?: string;
+  technicalDocument3Url?: string;
+}
 
 @Injectable()
 export class CompanyService {
@@ -19,176 +32,216 @@ export class CompanyService {
     @InjectRepository(Company)
     private companyRepository: Repository<Company>,
 
-    @InjectRepository(CompanyLocation)
-    private locationRepository: Repository<CompanyLocation>,
-
     @InjectRepository(CompanyDocuments)
     private documentsRepository: Repository<CompanyDocuments>,
-
-    @InjectRepository(CompanySector)
-    private sectorRepository: Repository<CompanySector>,
   ) {}
 
-  // Crear empresa base
   async create(
     createCompanyDto: CreateCompanyDto,
     ownerId: number,
   ): Promise<Company> {
-    const company = this.companyRepository.create({
-      ...createCompanyDto,
-      owner: { id: ownerId },
+    console.log('🔧 Creando compañía para usuario:', ownerId);
+
+    // Verificar si el usuario ya tiene una compañía
+    const existingCompany = await this.findByOwner(ownerId);
+    if (existingCompany) {
+      throw new ConflictException(
+        'El usuario ya tiene una compañía registrada',
+      );
+    }
+
+    // Verificar si el NIT ya existe
+    const existingNit = await this.companyRepository.findOne({
+      where: { nit: createCompanyDto.nit },
     });
-    return this.companyRepository.save(company);
+    if (existingNit) {
+      throw new ConflictException('El NIT ya está registrado');
+    }
+
+    try {
+      const constitutionDate = new Date(createCompanyDto.constitutionDate);
+      const yearsOfExperience =
+        this.calculateYearsOfExperience(constitutionDate);
+
+      const company = this.companyRepository.create({
+        ...createCompanyDto,
+        constitutionDate,
+        yearsOfExperience,
+        owner: { id: ownerId },
+        documents: this.documentsRepository.create({}),
+      });
+
+      const savedCompany = await this.companyRepository.save(company);
+      console.log('✅ Compañía creada exitosamente:', savedCompany.id);
+
+      return savedCompany;
+    } catch (error) {
+      console.error('❌ Error al crear compañía:', error);
+      throw new InternalServerErrorException('Error al crear la compañía');
+    }
   }
 
-  // Buscar empresa por dueño
   async findByOwner(ownerId: number): Promise<Company | null> {
     return this.companyRepository.findOne({
       where: { owner: { id: ownerId } },
-      relations: ['location', 'documents', 'sectors'],
+      relations: ['documents'],
     });
   }
 
-  // Actualizar empresa base
   async update(
     ownerId: number,
     updateCompanyDto: UpdateCompanyDto,
   ): Promise<Company> {
+    console.log('🔧 Actualizando compañía para usuario:', ownerId);
+
     const company = await this.findByOwner(ownerId);
-    if (!company) throw new NotFoundException('Company not found');
-
-    Object.assign(company, updateCompanyDto);
-    return this.companyRepository.save(company);
-  }
-
-  // 🔹 Establecer o actualizar ubicación
-  async setLocation(
-    ownerId: number,
-    locationDto: CreateCompanyLocationDto,
-  ): Promise<CompanyLocation> {
-    const company = await this.findByOwner(ownerId);
-    if (!company) throw new NotFoundException('Company not found');
-
-    let location = await this.locationRepository.findOne({
-      where: { company: { id: company.id } },
-    });
-
-    if (!location) {
-      location = this.locationRepository.create({
-        ...locationDto,
-        company,
-      });
-    } else {
-      Object.assign(location, locationDto);
+    if (!company) {
+      throw new NotFoundException('Compañía no encontrada');
     }
 
-    return this.locationRepository.save(location);
+    try {
+      // Si se actualiza el NIT, verificar que no esté en uso
+      if (updateCompanyDto.nit && updateCompanyDto.nit !== company.nit) {
+        const existingNit = await this.companyRepository.findOne({
+          where: { nit: updateCompanyDto.nit },
+        });
+        if (existingNit) {
+          throw new ConflictException('El NIT ya está registrado');
+        }
+      }
+
+      // Actualizar campos
+      Object.assign(company, updateCompanyDto);
+
+      // Recalcular años de experiencia si se actualiza la fecha
+      if (updateCompanyDto.constitutionDate) {
+        company.constitutionDate = new Date(updateCompanyDto.constitutionDate);
+        company.yearsOfExperience = this.calculateYearsOfExperience(
+          company.constitutionDate,
+        );
+      }
+
+      const updatedCompany = await this.companyRepository.save(company);
+      console.log('✅ Compañía actualizada exitosamente:', updatedCompany.id);
+
+      return updatedCompany;
+    } catch (error) {
+      console.error('❌ Error al actualizar compañía:', error);
+      if (error instanceof ConflictException) {
+        throw error;
+      }
+      throw new InternalServerErrorException('Error al actualizar la compañía');
+    }
   }
 
-  // 🔹 Establecer o actualizar documentos CON ARCHIVOS ESPECÍFICOS
   async setDocuments(
     ownerId: number,
-    files: {
-      rutFile?: Express.Multer.File[],
-      chamberCommerceFile?: Express.Multer.File[],
-      managerIdFile?: Express.Multer.File[],
-    }
+    files: UpdateCompanyDocumentsDto,
   ): Promise<CompanyDocuments> {
+    console.log('🔧 Actualizando documentos para usuario:', ownerId);
+
     const company = await this.findByOwner(ownerId);
-    if (!company) throw new NotFoundException('Company not found');
-
-    const documentUrls = await this.processUploadedFiles(files);
-    
-    let documents = await this.documentsRepository.findOne({
-      where: { company: { id: company.id } },
-    });
-
-    if (!documents) {
-      documents = this.documentsRepository.create({
-        rutUrl: documentUrls.rutUrl,
-        chamberCommerceUrl: documentUrls.chamberCommerceUrl,
-        legalManagerUrl: documentUrls.legalManagerUrl,
-        company,
-      });
-    } else {
-      if (documentUrls.rutUrl) documents.rutUrl = documentUrls.rutUrl;
-      if (documentUrls.chamberCommerceUrl) documents.chamberCommerceUrl = documentUrls.chamberCommerceUrl;
-      if (documentUrls.legalManagerUrl) documents.legalManagerUrl = documentUrls.legalManagerUrl;
+    if (!company) {
+      throw new NotFoundException('Compañía no encontrada');
     }
 
-    return this.documentsRepository.save(documents);
+    try {
+      const documentUrls = this.processUploadedFiles(files);
+
+      let documents = company.documents;
+      if (!documents) {
+        documents = this.documentsRepository.create({
+          ...documentUrls,
+          company,
+        });
+      } else {
+        // ✅ CORREGIDO: Type-safe assignment
+        if (documentUrls.legalDocument1Url)
+          documents.legalDocument1Url = documentUrls.legalDocument1Url;
+        if (documentUrls.legalDocument2Url)
+          documents.legalDocument2Url = documentUrls.legalDocument2Url;
+        if (documentUrls.legalDocument3Url)
+          documents.legalDocument3Url = documentUrls.legalDocument3Url;
+        if (documentUrls.financialDocument1Url)
+          documents.financialDocument1Url = documentUrls.financialDocument1Url;
+        if (documentUrls.financialDocument2Url)
+          documents.financialDocument2Url = documentUrls.financialDocument2Url;
+        if (documentUrls.financialDocument3Url)
+          documents.financialDocument3Url = documentUrls.financialDocument3Url;
+        if (documentUrls.technicalDocument1Url)
+          documents.technicalDocument1Url = documentUrls.technicalDocument1Url;
+        if (documentUrls.technicalDocument2Url)
+          documents.technicalDocument2Url = documentUrls.technicalDocument2Url;
+        if (documentUrls.technicalDocument3Url)
+          documents.technicalDocument3Url = documentUrls.technicalDocument3Url;
+      }
+
+      const savedDocuments = await this.documentsRepository.save(documents);
+      console.log('✅ Documentos actualizados exitosamente');
+
+      return savedDocuments;
+    } catch (error) {
+      console.error('❌ Error al actualizar documentos:', error);
+      throw new InternalServerErrorException('Error al actualizar documentos');
+    }
   }
 
-  private async processUploadedFiles(files: {
-    rutFile?: Express.Multer.File[],
-    chamberCommerceFile?: Express.Multer.File[],
-    managerIdFile?: Express.Multer.File[],
-  }): Promise<any> {
-    const uploadsDir = path.join(process.cwd(), 'uploads');
-    
-    // Crear directorio si no existe
+  private calculateYearsOfExperience(constitutionDate: Date): number {
+    const today = new Date();
+    const constitution = new Date(constitutionDate);
+
+    let years = today.getFullYear() - constitution.getFullYear();
+
+    const monthDiff = today.getMonth() - constitution.getMonth();
+    if (
+      monthDiff < 0 ||
+      (monthDiff === 0 && today.getDate() < constitution.getDate())
+    ) {
+      years--;
+    }
+
+    return Math.max(0, years);
+  }
+
+  private processUploadedFiles(files: UpdateCompanyDocumentsDto): DocumentUrls {
+    const uploadsDir = path.join(process.cwd(), 'uploads', 'companies');
+
     if (!fs.existsSync(uploadsDir)) {
       fs.mkdirSync(uploadsDir, { recursive: true });
     }
-    
-    const documentUrls: any = {};
+
+    const documentUrls: DocumentUrls = {};
 
     try {
-      // ✅ PROCESAR RUT FILE
-      if (files.rutFile && files.rutFile[0]) {
-        const rutFile = files.rutFile[0];
-        const fileName = `rut-${Date.now()}-${rutFile.originalname}`;
-        const filePath = path.join(uploadsDir, fileName);
-        
-        fs.writeFileSync(filePath, rutFile.buffer);
-        documentUrls.rutUrl = `http://localhost:3001/uploads/${fileName}`;
-      }
+      // Procesar cada categoría de documentos
+      ['legalDocument', 'financialDocument', 'technicalDocument'].forEach(
+        (prefix) => {
+          for (let i = 1; i <= 3; i++) {
+            const fileKey = `${prefix}${i}` as keyof UpdateCompanyDocumentsDto;
+            const urlKey = `${prefix}${i}Url` as keyof DocumentUrls;
 
-      if (files.chamberCommerceFile && files.chamberCommerceFile[0]) {
-        const camaraFile = files.chamberCommerceFile[0];
-        const fileName = `camara-${Date.now()}-${camaraFile.originalname}`;
-        const filePath = path.join(uploadsDir, fileName);
-        
-        fs.writeFileSync(filePath, camaraFile.buffer);
-        documentUrls.chamberCommerceUrl = `http://localhost:3001/uploads/${fileName}`;
-      }
+            const fileArray = files[fileKey];
+            if (fileArray && fileArray[0]) {
+              const fileUrl = this.saveFile(fileArray[0], `${prefix}${i}`);
+              documentUrls[urlKey] = fileUrl;
+            }
+          }
+        },
+      );
 
-      if (files.managerIdFile && files.managerIdFile[0]) {
-        const cedulaFile = files.managerIdFile[0];
-        const fileName = `cedula-${Date.now()}-${cedulaFile.originalname}`;
-        const filePath = path.join(uploadsDir, fileName);
-        
-        fs.writeFileSync(filePath, cedulaFile.buffer);
-        documentUrls.legalManagerUrl = `http://localhost:3001/uploads/${fileName}`;
-      }
-      
       return documentUrls;
     } catch (error) {
-      throw new InternalServerErrorException('Error al guardar archivos: ' + error.message);
+      console.error('❌ Error al procesar archivos:', error);
+      throw new InternalServerErrorException('Error al procesar archivos');
     }
   }
 
-  // 🔹 Establecer o actualizar sectores económicos
-  async setSectors(
-    ownerId: number,
-    sectorDto: CreateCompanySectorDto | CreateCompanySectorDto[],
-  ): Promise<CompanySector[]> {
-    const company = await this.findByOwner(ownerId);
-    if (!company) throw new NotFoundException('Company not found');
+  private saveFile(file: Express.Multer.File, prefix: string): string {
+    const uploadsDir = path.join(process.cwd(), 'uploads', 'companies');
+    const fileName = `${prefix}-${Date.now()}-${file.originalname}`;
+    const filePath = path.join(uploadsDir, fileName);
 
-    const sectorsArray = Array.isArray(sectorDto) ? sectorDto : [sectorDto];
-
-    await this.sectorRepository.delete({ company: { id: company.id } });
-
-    const newSectors = sectorsArray.map((s) =>
-      this.sectorRepository.create({
-        company,
-        sector: s.sector,
-        subsector: s.subsector,
-        activity: s.activity,
-      }),
-    );
-
-    return this.sectorRepository.save(newSectors);
+    fs.writeFileSync(filePath, file.buffer);
+    return `/uploads/companies/${fileName}`;
   }
 }

@@ -1,6 +1,5 @@
 // src/config/database.config.ts
 import { registerAs } from '@nestjs/config';
-import { DatabaseSync } from 'node:sqlite';
 
 export const databaseConfig = registerAs('database', () => ({
   host: process.env.DB_HOST ?? 'localhost',

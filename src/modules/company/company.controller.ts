@@ -1,83 +1,154 @@
-import { 
-  Controller, 
-  Post, 
-  Get, 
-  Put, 
-  Body, 
-  UseGuards, 
-  Req, 
+import {
+  Controller,
+  Post,
+  Get,
+  Put,
+  Body,
+  UseGuards,
+  Req,
   UseInterceptors,
-  UploadedFiles 
+  UploadedFiles,
+  UsePipes,
+  ValidationPipe,
+  BadRequestException,
+  InternalServerErrorException,
+  ConflictException,
+  NotFoundException,
 } from '@nestjs/common';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
+import { AuthGuard } from '@nestjs/passport';
 import { CompanyService } from './company.service';
 import { CreateCompanyDto } from './dto/create-company.dto';
 import { UpdateCompanyDto } from './dto/update-company.dto';
-import { CreateCompanyLocationDto } from './dto/create-company-location.dto';
-import { CreateCompanyDocumentsDto } from './dto/create-company-documents.dto';
-import { CreateCompanySectorDto } from './dto/create-company-sector.dto';
-import { AuthGuard } from '@nestjs/passport';
-import { User } from 'src/modules/auth/user.decorator';
-import type { Request } from 'express';
+import { UpdateCompanyDocumentsDto } from './dto/update-company-documents.dto';
+
+interface AuthRequest extends Request {
+  user: { userId: number };
+}
 
 @Controller('company')
 @UseGuards(AuthGuard('jwt'))
 export class CompanyController {
   constructor(private readonly companyService: CompanyService) {}
 
-  // Obtener la empresa del usuario logueado
   @Get('me')
-  async getMyCompany(@User('userId') userId: number, @Req() req: Request) {
-    return this.companyService.findByOwner(userId);
+  async getMyCompany(@Req() req: AuthRequest) {
+    try {
+      console.log('👤 Obteniendo compañía para usuario:', req.user.userId);
+      const company = await this.companyService.findByOwner(req.user.userId);
+      return company;
+    } catch (error) {
+      console.error('❌ Error al obtener compañía:', error);
+      throw new InternalServerErrorException('Error al obtener la compañía');
+    }
   }
 
-  // Crear empresa
   @Post()
-  create(@Body() createCompanyDto: CreateCompanyDto, @User('userId') userId: number, @Req() req: Request) {
-    return this.companyService.create(createCompanyDto, userId);
+  @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
+  async create(
+    @Body() createCompanyDto: CreateCompanyDto,
+    @Req() req: AuthRequest,
+  ) {
+    try {
+      console.log('📥 Creando compañía para usuario:', req.user.userId);
+      const result = await this.companyService.create(
+        createCompanyDto,
+        req.user.userId,
+      );
+      return {
+        success: true,
+        data: result,
+        message: 'Compañía creada exitosamente',
+      };
+    } catch (error) {
+      console.error('❌ Error al crear compañía:', error);
+
+      // ✅ CORREGIDO: Manejo type-safe de errores
+      if (
+        error instanceof ConflictException ||
+        error instanceof BadRequestException
+      ) {
+        throw error;
+      }
+
+      throw new BadRequestException('Error al crear la compañía');
+    }
   }
 
-  // Actualizar empresa
   @Put()
-  update(@Body() updateCompanyDto: UpdateCompanyDto, @User('userId') userId: number, @Req() req: Request) {
-    return this.companyService.update(userId, updateCompanyDto);
-  }
-
-  // 🔹 Actualizar o registrar ubicación de la empresa
-  @Put('location')
-  updateLocation(
-    @Body() locationDto: CreateCompanyLocationDto,
-    @User('userId') userId: number,
-    @Req() req: Request
+  @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
+  async update(
+    @Body() updateCompanyDto: UpdateCompanyDto,
+    @Req() req: AuthRequest,
   ) {
-    return this.companyService.setLocation(userId, locationDto);
+    try {
+      console.log('📥 Actualizando compañía para usuario:', req.user.userId);
+      const result = await this.companyService.update(
+        req.user.userId,
+        updateCompanyDto,
+      );
+      return {
+        success: true,
+        data: result,
+        message: 'Compañía actualizada exitosamente',
+      };
+    } catch (error) {
+      console.error('❌ Error al actualizar compañía:', error);
+
+      // ✅ CORREGIDO: Manejo type-safe de errores
+      if (
+        error instanceof NotFoundException ||
+        error instanceof ConflictException ||
+        error instanceof BadRequestException
+      ) {
+        throw error;
+      }
+
+      throw new BadRequestException('Error al actualizar la compañía');
+    }
   }
 
-  // 🔹 Actualizar documentos CON CAMPOS ESPECÍFICOS PARA CADA ARCHIVO
   @Put('documents')
-  @UseInterceptors(FileFieldsInterceptor([
-    { name: 'rutFile', maxCount: 1 },
-    { name: 'chamberCommerceFile', maxCount: 1 },
-    { name: 'managerIdFile', maxCount: 1 },
-  ]))
-  updateDocuments(
-    @UploadedFiles() files: {
-      rutFile?: Express.Multer.File[],
-      chamberCommerceFile?: Express.Multer.File[],
-      managerIdFile?: Express.Multer.File[],
-    },
-    @User('userId') userId: number,
+  @UseInterceptors(
+    FileFieldsInterceptor([
+      { name: 'legalDocument1', maxCount: 1 },
+      { name: 'legalDocument2', maxCount: 1 },
+      { name: 'legalDocument3', maxCount: 1 },
+      { name: 'financialDocument1', maxCount: 1 },
+      { name: 'financialDocument2', maxCount: 1 },
+      { name: 'financialDocument3', maxCount: 1 },
+      { name: 'technicalDocument1', maxCount: 1 },
+      { name: 'technicalDocument2', maxCount: 1 },
+      { name: 'technicalDocument3', maxCount: 1 },
+    ]),
+  )
+  async updateDocuments(
+    @UploadedFiles() files: UpdateCompanyDocumentsDto,
+    @Req() req: AuthRequest,
   ) {
-    return this.companyService.setDocuments(userId, files);
-  }
+    try {
+      console.log('📥 Actualizando documentos para usuario:', req.user.userId);
+      const result = await this.companyService.setDocuments(
+        req.user.userId,
+        files,
+      );
+      return {
+        success: true,
+        data: result,
+        message: 'Documentos actualizados exitosamente',
+      };
+    } catch (error) {
+      console.error('❌ Error al actualizar documentos:', error);
 
-  // 🔹 Actualizar o registrar sectores y actividades de la empresa
-  @Put('sectors')
-  updateSectors(
-    @Body() sectorDto: CreateCompanySectorDto | CreateCompanySectorDto[], 
-    @User('userId') userId: number,
-    @Req() req: Request
-  ) {
-    return this.companyService.setSectors(userId, sectorDto);
+      // ✅ CORREGIDO: Manejo type-safe de errores
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      ) {
+        throw error;
+      }
+
+      throw new BadRequestException('Error al actualizar documentos');
+    }
   }
 }

@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: secop-env-file
+  namespace: secop-qa
+data:
+  NODE_ENV: "development"
+  HOST: "0.0.0.0"
+  DB_HOST: "hrdb-qa.hr-db-qa.svc.cluster.local"
+  DB_PORT: "5432"
+  DB_NAME: "secop-qa"
+  RMQ_URL: "amqp://hruser:hrpass@rabbitmq.utils-back.svc.cluster.local:5672"
+  UPLOAD_DIR: "/data/uploads"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: secop-secrets-file
+  namespace: secop-qa
+type: Opaque
+stringData:
+  JWT_SECRET: "super-secreto-compartido"
+  DB_USER: "hruser"
+  DB_PASSWORD: "cambia-esta-clave"

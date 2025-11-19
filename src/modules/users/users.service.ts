@@ -1,6 +1,6 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindOneOptions, Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { User } from './user.entity';
 import * as bcrypt from 'bcrypt';
@@ -29,17 +29,24 @@ export class UsersService {
   }
 
   async findByEmail(email: string, options?: { relations?: string[] }) {
-  return this.usersRepository.findOne({
-    where: { email },
-    relations: options?.relations || [],
-  });
+    return this.usersRepository.findOne({
+      where: { email },
+      relations: options?.relations || [],
+    });
   }
-
-  
+  async findById(
+    id: number,
+    options?: FindOneOptions<User>,
+  ): Promise<User | null> {
+    return this.usersRepository.findOne({
+      where: { id },
+      ...options,
+    });
+  }
   async findByIdWithCompany(id: number): Promise<User | null> {
     return await this.usersRepository.findOne({
       where: { id },
-      relations: ['company'], 
+      relations: ['company'],
     });
   }
 }

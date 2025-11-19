@@ -1,0 +1,203 @@
+// Tabla inmutable de apps
+def APPS = [
+  'secop-api'      : [port:'3001', nodePort:'31009', dockerfile:'Dockerfile',        deployment:'secop-api',      service:'secop-api',      healthPath:'/service/health', repo:'secop/secop-api'],
+]
+
+pipeline {
+  agent any
+  options { timestamps() }
+  triggers { githubPush() }
+
+  environment {
+    REGISTRY    = 'localhost:5000'
+    NAMESPACE   = 'secop-qa'
+    OVERLAY_DIR = 'k8s/overlays/qa'
+    TAG_SUFFIX  = 'prpod'
+    KUBECONFIG  = '/root/.kube/config'
+  }
+
+  stages {
+    stage('Checkout') {
+      steps { checkout scm }
+    }
+
+    stage('Prep') {
+      steps {
+        script {
+          env.GIT_SHA = sh(script: 'git rev-parse --short=12 HEAD', returnStdout: true).trim()
+          currentBuild.displayName = "#${env.BUILD_NUMBER} QA ${env.GIT_SHA}"
+        }
+        sh '''
+          set -eux
+          docker version
+          kubectl version --client=true
+        '''
+      }
+    }
+
+    stage('Ping registry') {
+      steps {
+        sh '''
+          set -eux
+          docker run --rm --network host curlimages/curl:8.8.0 -fsS http://127.0.0.1:5000/v2/ >/dev/null
+        '''
+      }
+    }
+
+    stage('Build & Push images') {
+      matrix {
+        axes {
+          axis {
+            name 'APP'
+            values 'secop-api'
+          }
+        }
+        stages {
+          stage('Sanity & Build & Push') {
+            steps {
+              script {
+                def c = APPS[APP]
+                def image = "${env.REGISTRY}/${c.repo}:${env.GIT_SHA}"
+
+                sh """
+                  set -eux
+                  test -f "${c.dockerfile}"
+                  docker build -f "${c.dockerfile}" \\
+                    --build-arg APP_NAME="${APP}" \\
+                    --build-arg PORT="${c.port}" \\
+                    --pull -t "${image}" .
+                  docker push "${image}"
+
+                  docker tag "${image}" "${env.REGISTRY}/${c.repo}:${env.TAG_SUFFIX}-latest"
+                  docker push "${env.REGISTRY}/${c.repo}:${env.TAG_SUFFIX}-latest"
+                """
+
+                writeFile file: "image-${APP}.txt", text: image
+                stash name: "img-${APP}", includes: "image-${APP}.txt"
+              }
+            }
+          }
+        }
+      }
+    }
+
+    stage('Apply manifests (overlay qa)') {
+      steps {
+        sh """
+          set -eux
+          kubectl get ns "${env.NAMESPACE}" >/dev/null 2>&1 || kubectl create ns "${env.NAMESPACE}"
+          kubectl apply -k "${env.OVERLAY_DIR}"
+        """
+      }
+    }
+
+    stage('Deploy to K8s') {
+      matrix {
+        axes {
+          axis {
+            name 'APP'
+            values 'secop-api'
+          }
+        }
+        stages {
+          stage('Set image & rollout') {
+            steps {
+              script {
+                def c = APPS[APP]
+                unstash "img-${APP}"
+                def image = readFile("image-${APP}.txt").trim()
+
+                sh """
+                  set -eux
+                  kubectl -n "${env.NAMESPACE}" set image deploy/"${c.deployment}" "${c.deployment}"="${image}"
+                  kubectl -n "${env.NAMESPACE}" rollout status deploy/"${c.deployment}" --timeout=180s
+                """
+              }
+            }
+          }
+
+          stage('Health check') {
+            steps {
+              script {
+                def c = APPS[APP]
+                sh """
+                  set -eux
+                  NP=\$(kubectl -n "${env.NAMESPACE}" get svc "${c.service}" -o jsonpath='{.spec.ports[0].nodePort}')
+                  echo "NodePort=\$NP -> GET ${c.healthPath}"
+                  docker run --rm --network host curlimages/curl:8.8.0 -fsS "http://127.0.0.1:\$NP${c.healthPath}" | tee /dev/stderr
+                """
+              }
+            }
+          }
+        }
+      }
+    }
+
+    stage('Trim registry tags (keep env-latest + sha)') {
+      steps {
+        script {
+          def keep = ["${env.TAG_SUFFIX}-latest", env.GIT_SHA]
+          APPS.each { _, c ->
+            sh """
+              set -eu
+              TAGS=\$(docker images '${env.REGISTRY}/${c.repo}' --format '{{.Tag}}' | sort -u | grep -v '<none>' || true)
+              for t in \$TAGS; do
+                case " ${keep.join(' ')} " in *" \$t "*) continue ;; esac
+                DIGEST=\$(curl -fsSI -H 'Accept: application/vnd.docker.distribution.manifest.v2+json' \\
+                  http://127.0.0.1:5000/v2/${c.repo}/manifests/\$t 2>/dev/null \\
+                  | awk -F': ' '/Docker-Content-Digest/{print \$2}' | tr -d '\\r' || true)
+                [ -n "\$DIGEST" ] && curl -fsS -X DELETE http://127.0.0.1:5000/v2/${c.repo}/manifests/\$DIGEST || true
+              done
+            """
+          }
+        }
+      }
+    }
+
+    stage('Prune local images') {
+      steps {
+        script {
+          def keep = ["${env.TAG_SUFFIX}-latest", env.GIT_SHA]
+          APPS.each { _, c ->
+            sh """
+              set -eu
+              docker images '${env.REGISTRY}/${c.repo}' --format '{{.Repository}}:{{.Tag}} {{.ID}}' | while read ref id; do
+                tag=\${ref##*:}
+                [ "\$tag" = "<none>" ] && continue
+                case " ${keep.join(' ')} " in *" \$tag "*) continue ;; esac
+                docker rmi -f "\$id" || true
+              done
+            """
+          }
+          sh 'docker image prune -af || true'
+        }
+      }
+    }
+
+    stage('Registry GC (optional)') {
+      steps {
+        sh 'docker exec registry bin/registry garbage-collect /etc/docker/registry/config.yml || true'
+      }
+    }
+  }
+
+  post {
+    success {
+      sh "kubectl -n \"${env.NAMESPACE}\" get deploy,svc,hpa -o wide || true"
+      echo '✅ QA Deploy OK'
+    }
+    failure {
+      sh """
+        set +e
+        kubectl -n "${env.NAMESPACE}" get pods -o wide || true
+        kubectl -n "${env.NAMESPACE}" get events --sort-by=.lastTimestamp | tail -n 200 || true
+        for d in secop-api; do
+          kubectl -n "${env.NAMESPACE}" describe deploy/\$d || true
+          echo "--- imagen actual:"
+          kubectl -n "${env.NAMESPACE}" get deploy/\$d -o jsonpath='{.spec.template.spec.containers[0].image}{"\\n"}' || true
+        done
+      """
+      echo '❌ QA Deploy FAIL'
+    }
+  }
+}

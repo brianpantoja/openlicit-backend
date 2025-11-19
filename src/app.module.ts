@@ -2,8 +2,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { HttpModule } from '@nestjs/axios';
-import { MulterModule } from '@nestjs/platform-express'; 
-import { memoryStorage } from 'multer'; 
+import { MulterModule } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
 import appConfig from './config/app.config';
 import { databaseConfig } from './config/database.config';
 
@@ -11,10 +11,13 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
-import { LicitacionesModule } from './modules/licitaciones/licitaciones.module';
 import { CompanyModule } from './modules/company/company.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
-
+import { UnspscModule } from './modules/unspsc/unspsc.module';
+import { ProcesosModule } from './modules/procesos/procesos.module';
+import { TrackingModule } from './modules/tracking/tracking.module';
+import { HealthController } from './health.controller';
+import { HealthService } from './health.service';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -40,12 +43,13 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
     MulterModule.register({
       storage: memoryStorage(),
       limits: {
-        fileSize: 5 * 1024 * 1024, 
+        fileSize: 10 * 1024 * 1024,
       },
       fileFilter: (req, file, cb) => {
-      
-        if (file.mimetype === 'application/pdf' || 
-            file.mimetype.startsWith('image/')) {
+        if (
+          file.mimetype === 'application/pdf' ||
+          file.mimetype.startsWith('image/')
+        ) {
           cb(null, true);
         } else {
           cb(new Error('Solo se permiten archivos PDF e imágenes'), false);
@@ -53,15 +57,16 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
       },
     }),
 
-    HttpModule, 
-
+    HttpModule,
     UsersModule,
     AuthModule,
-    LicitacionesModule,
     CompanyModule,
-    DashboardModule
+    DashboardModule,
+    UnspscModule,
+    ProcesosModule,
+    TrackingModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [AppController, HealthController],
+  providers: [AppService, HealthService],
 })
 export class AppModule {}
