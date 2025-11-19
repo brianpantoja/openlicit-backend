@@ -43,14 +43,14 @@ spec:
 
           startupProbe:
             httpGet:
-              path: /health
+              path: /api/health
               port: 3001
             failureThreshold: 30
             periodSeconds: 2
 
           readinessProbe:
             httpGet:
-              path: /health
+              path: /api/health
               port: 3001
             initialDelaySeconds: 3
             periodSeconds: 5
@@ -58,7 +58,7 @@ spec:
 
           livenessProbe:
             httpGet:
-              path: /health
+              path: /api/health
               port: 3001
             initialDelaySeconds: 20
             periodSeconds: 10
