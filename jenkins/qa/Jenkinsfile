@@ -1,6 +1,6 @@
 // Tabla inmutable de apps
 def APPS = [
-  'secop-api'      : [port:'3001', nodePort:'31009', dockerfile:'Dockerfile',        deployment:'secop-api',      service:'secop-api',      healthPath:'/service/health', repo:'secop/secop-api'],
+  'secop-api'      : [port:'3001', nodePort:'31009', dockerfile:'Dockerfile',        deployment:'secop-api',      service:'secop-api',      healthPath:'/api/health', repo:'secop/secop-api'],
 ]
 
 pipeline {
