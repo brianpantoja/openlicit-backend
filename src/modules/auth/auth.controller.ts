@@ -2,7 +2,6 @@ import {
   Body,
   Controller,
   Post,
-  Res,
   HttpCode,
   HttpStatus,
   Get,
@@ -13,14 +12,10 @@ import {
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
-import type { Response, Request } from 'express';
+import type { Request } from 'express';
 import { AuthGuard } from '@nestjs/passport';
 import { UsersService } from '../users/users.service';
-
-interface JwtPayload {
-  sub: number;
-  email: string;
-}
+import { JwtPayload } from './jwt.strategy';
 
 @Controller('auth')
 export class AuthController {
@@ -31,46 +26,21 @@ export class AuthController {
 
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
-  async register(
-    @Body() data: RegisterDto,
-    @Res({ passthrough: true }) res: Response,
-  ) {
+  async register(@Body() data: RegisterDto) {
     const { access_token, user } = await this.authService.register(data);
-
-    res.cookie('secop_token', access_token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 días
-    });
-
-    return { message: 'Registro exitoso', user };
+    return { message: 'Registro exitoso', access_token, user };
   }
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  async login(
-    @Body() loginDto: LoginDto,
-    @Res({ passthrough: true }) res: Response,
-  ) {
+  async login(@Body() loginDto: LoginDto) {
     const { access_token, user } = await this.authService.login(loginDto);
-
-    res.cookie('secop_token', access_token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 1000 * 60 * 60 * 24 * 7,
-    });
-
     return { message: 'Login exitoso', access_token, user };
   }
 
   @Get('me')
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt')) // o tu JwtAuthGuard si lo prefieres
   async me(@Req() req: Request) {
-    // ✅ CORREGIDO: Tipado correcto
     const userPayload = req.user as JwtPayload;
     const userId = userPayload.sub;
 
@@ -93,15 +63,7 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
-  logout(@Res({ passthrough: true }) res: Response) {
-    res.cookie('secop_token', '', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 0,
-      expires: new Date(0),
-    });
-    return { message: 'Logout exitoso' };
+  logout() {
+    return { message: 'Logout exitoso (elimina el token en el cliente)' };
   }
 }

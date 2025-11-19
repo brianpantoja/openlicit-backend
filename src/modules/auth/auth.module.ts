@@ -16,10 +16,9 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        // Quitado async
         secret:
           configService.get<string>('app.jwtSecret') || 'contraseñasupersegura',
-        signOptions: { expiresIn: '1h' }, // asignar tiempo de validar el token
+        signOptions: { expiresIn: '7d' },
       }),
     }),
   ],
