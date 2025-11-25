@@ -67,6 +67,8 @@ export class CompanyService {
         ...createCompanyDto,
         constitutionDate,
         yearsOfExperience,
+        proponentType: createCompanyDto.proponentType || 'juridica',
+        documentsChecklist: createCompanyDto.documentsChecklist || {},
         owner: { id: ownerId },
         documents: this.documentsRepository.create({}),
       });
@@ -109,7 +111,15 @@ export class CompanyService {
           throw new ConflictException('El NIT ya está registrado');
         }
       }
-
+      if (updateCompanyDto.documentsChecklist) {
+        company.documentsChecklist = {
+          ...company.documentsChecklist,
+          ...updateCompanyDto.documentsChecklist,
+        };
+      }
+      if (updateCompanyDto.proponentType) {
+        company.proponentType = updateCompanyDto.proponentType;
+      }
       // Actualizar campos
       Object.assign(company, updateCompanyDto);
 
@@ -155,7 +165,6 @@ export class CompanyService {
           company,
         });
       } else {
-        // ✅ CORREGIDO: Type-safe assignment
         if (documentUrls.legalDocument1Url)
           documents.legalDocument1Url = documentUrls.legalDocument1Url;
         if (documentUrls.legalDocument2Url)
