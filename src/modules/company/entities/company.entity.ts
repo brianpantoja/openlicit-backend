@@ -24,6 +24,14 @@ export class Company {
   @Column({ name: 'company_type' })
   companyType: string;
 
+  @Column({
+    name: 'proponent_type',
+    type: 'enum',
+    enum: ['natural', 'juridica'],
+    default: 'juridica',
+  })
+  proponentType: 'natural' | 'juridica';
+
   @Column({ type: 'date', name: 'constitution_date' })
   constitutionDate: Date;
 
@@ -93,7 +101,12 @@ export class Company {
     nullable: true,
   })
   maxContractValue: number; // Valor máximo de contrato que puede manejar
-
+  @Column({
+    name: 'documents_checklist',
+    type: 'json',
+    nullable: true,
+  })
+  documentsChecklist: Record<string, boolean>;
   @Column({ default: 'Pendiente' })
   status: 'Pendiente' | 'En progreso' | 'Completado';
 

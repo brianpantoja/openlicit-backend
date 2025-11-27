@@ -9,6 +9,8 @@ import {
   IsNumber,
   IsOptional,
   IsArray,
+  IsEnum,
+  IsObject,
 } from 'class-validator';
 
 export class CreateCompanyDto {
@@ -28,7 +30,11 @@ export class CreateCompanyDto {
   @IsString()
   @IsNotEmpty({ message: 'El tipo de empresa es requerido' })
   companyType: string;
-
+  @IsEnum(['natural', 'juridica'], {
+    message: 'El tipo de proponente debe ser "natural" o "juridica"',
+  })
+  @IsOptional()
+  proponentType?: 'natural' | 'juridica';
   @IsDateString()
   @IsNotEmpty({ message: 'La fecha de constitución es requerida' })
   constitutionDate: string;
@@ -64,7 +70,10 @@ export class CreateCompanyDto {
   @MaxLength(100, { message: 'El sector es demasiado largo' })
   sector: string;
 
-  // ✅ NUEVOS CAMPOS OPCIONALES PARA EVALUACIÓN MEJORADA
+  @IsObject()
+  @IsOptional()
+  documentsChecklist?: Record<string, boolean>;
+
   @IsOptional()
   @IsNumber()
   yearsOfExperience?: number;
